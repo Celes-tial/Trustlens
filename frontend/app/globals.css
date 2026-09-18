@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/*
+  SourceRoot design tokens (Tailwind v4 CSS-first config).
+  Restrained editorial palette: warm paper, dark ink, ONE accent (deep blue),
+  and three semantic tones for verdicts/statuses that never rely on color alone.
+  All text tones are >= 4.5:1 on white.
+*/
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-serif-display), Georgia, "Times New Roman", serif;
+
+  --color-paper: #fbfaf7;
+  --color-surface: #ffffff;
+  --color-ink: #17191e;
+  --color-ink-soft: #3d434e;
+  --color-ink-muted: #58606d;
+  --color-line: #e5e2db;
+  --color-line-strong: #c6c2b8;
+
+  --color-accent: #1f5f99;
+  --color-accent-strong: #174a78;
+  --color-accent-soft: #eaf1f9;
+
+  --color-confirm: #0e6b43;
+  --color-confirm-soft: #e6f4ec;
+  --color-confirm-line: #a3d6b8;
+
+  --color-warn: #9a4308;
+  --color-warn-soft: #fdf0e2;
+  --color-warn-line: #f1c692;
+
+  --color-neutral: #46505f;
+  --color-neutral-soft: #eef0f3;
+  --color-neutral-line: #c9ced8;
+
+  --radius-card: 1.125rem;
+  --shadow-card: 0 1px 2px rgb(23 25 30 / 0.04), 0 8px 24px -12px rgb(23 25 30 / 0.12);
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-size: 1.0625rem; /* 17px base — comfortable for all ages */
+    line-height: 1.6;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* One strong, consistent keyboard focus ring everywhere */
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 0.25rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  /* Primary surface: evidence, comparison, input. Carries the visual weight. */
+  .card {
+    @apply bg-surface border border-line rounded-card;
+    box-shadow: var(--shadow-card);
+  }
+  /* Secondary surface: source details, trail. Border only, no shadow, never nested. */
+  .card-flat {
+    @apply bg-surface border border-line rounded-card;
+  }
+  .eyebrow {
+    @apply text-sm font-semibold uppercase tracking-[0.08em] text-ink-muted;
+  }
+}

@@ -1,0 +1,30 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secrets
+.env
+.env.local
+
+# Runtime data
+data/blobs/
+
+# Node
+node_modules/
+.next/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Do NOT ignore (kept intentionally for clarity):
+#   .env.example
+#   tests/
+#   fixtures/
+#   README.md
+#   pyproject.toml
