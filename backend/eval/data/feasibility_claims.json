@@ -1,0 +1,29 @@
+{
+  "dataset": "SourceRoot 20-Claim Feasibility Set",
+  "version": "1.0",
+  "frozen": true,
+  "frozen_note": "These claim texts are FROZEN. Do not edit, remove, or replace any claim, even if it turns out to be hard or impossible to trace. A claim with no defensible primary source is valid data, not a mistake. These are test claims to investigate, NOT statements asserted to be true. The same 20 texts are reused for the Week 2 Qwen model-selection experiment.",
+  "answers_withheld": "No expected_source, DOI, verdict, or OA status is stored here. Those go in separate per-claim trace sheets AFTER these texts are frozen, to avoid biasing the feasibility rate toward easy sources.",
+  "claims": [
+    { "id": "SR-001", "claim_text": "Walking about 7,000 steps a day can reduce your risk of premature death by up to 70%.", "domain": "health" },
+    { "id": "SR-002", "claim_text": "Eating 50 grams of processed meat every day increases your risk of colorectal cancer by 18%.", "domain": "health" },
+    { "id": "SR-003", "claim_text": "Loneliness increases your risk of premature death by 26%.", "domain": "health / psychology" },
+    { "id": "SR-004", "claim_text": "Around 40% of dementia cases could be prevented or delayed by addressing modifiable risk factors.", "domain": "health" },
+    { "id": "SR-005", "claim_text": "Teenagers who spend more than 3 hours a day on social media have twice the risk of mental-health problems.", "domain": "social media / health" },
+    { "id": "SR-006", "claim_text": "Using an electronic reader before bed suppresses nighttime melatonin by about 55%.", "domain": "sleep / technology" },
+    { "id": "SR-007", "claim_text": "93% of bottled water contains microplastics.", "domain": "environment / health" },
+    { "id": "SR-008", "claim_text": "More than 1,000 rivers are responsible for 80% of the plastic carried by rivers into the ocean.", "domain": "environment" },
+    { "id": "SR-009", "claim_text": "Livestock is responsible for 14.5% of all human-caused greenhouse-gas emissions.", "domain": "environment" },
+    { "id": "SR-010", "claim_text": "Just 100 companies are responsible for 71% of global greenhouse-gas emissions.", "domain": "environment" },
+    { "id": "SR-011", "claim_text": "The average person consumes about 5 grams of plastic every week—the equivalent of a credit card.", "domain": "environment / health" },
+    { "id": "SR-012", "claim_text": "False news is 70% more likely to be retweeted than true news.", "domain": "social media" },
+    { "id": "SR-013", "claim_text": "False information spreads six times faster on social media than true information.", "domain": "social media" },
+    { "id": "SR-014", "claim_text": "Working from home makes employees 13% more productive than working in the office.", "domain": "work / society" },
+    { "id": "SR-015", "claim_text": "The average human attention span is only 8 seconds, shorter than a goldfish.", "domain": "psychology / viral claim" },
+    { "id": "SR-016", "claim_text": "The average person checks their phone 96 times per day.", "domain": "technology / behavior" },
+    { "id": "SR-017", "claim_text": "90% of cyberattacks are caused by human error.", "domain": "cybersecurity" },
+    { "id": "SR-018", "claim_text": "82% of data breaches involve a human element.", "domain": "cybersecurity" },
+    { "id": "SR-019", "claim_text": "81% of hacking-related data breaches happen because of stolen or weak passwords.", "domain": "cybersecurity" },
+    { "id": "SR-020", "claim_text": "10,000 steps per day is the scientifically proven minimum amount of walking needed for good health.", "domain": "health / viral claim" }
+  ]
+}

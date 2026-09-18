@@ -1,0 +1,34 @@
+[project]
+name = "sourceroot"
+version = "0.1.0"
+description = "SourceRoot v1 — statistical claim provenance (backend contracts, numeric engine, extraction)"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "pydantic>=2.11",
+    "httpx>=0.27",      # Ollama HTTP transport (sourceroot/services/llm.py)
+]
+
+# Test-only dependencies. Installed by `uv sync` by default; kept out of the
+# runtime `dependencies` above. No infrastructure (FastAPI, SQLAlchemy, Redis,
+# OpenAlex clients, ML libs) is declared until the stage that needs it lands.
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+]
+
+[tool.uv]
+# This is a plain source tree, not a distributable package: don't build/install
+# it. Imports resolve via tool.pytest.ini_options.pythonpath below.
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+# Live Ollama tests are opt-in:  uv run pytest -m live_llm
+addopts = "-q -m 'not live_llm'"
+markers = [
+    "live_llm: requires a running local Ollama with the configured model (opt-in)",
+]
+
+[tool.ruff]
+line-length = 100
