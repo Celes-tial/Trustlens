@@ -66,8 +66,8 @@ describe("report: statistical analyzer output", () => {
   it("shows the extracted figure and its context for a statistical claim", () => {
     render(<ReportView report={MOCK_REPORTS["teens-social-media-70"]} />);
     expect(screen.getByText("Statistical claim")).toBeInTheDocument();
-    expect(screen.getByText(/checkable statistic sourceroot identified/i)).toBeInTheDocument();
-    expect(screen.getByText("70%", { selector: "p.text-accent" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /sourceroot understood this as/i })).toBeInTheDocument();
+    expect(screen.getByText("70%", { selector: "dd" })).toBeInTheDocument();
     expect(screen.getByText("teenagers", { selector: "dd" })).toBeInTheDocument();
   });
 });
@@ -80,13 +80,13 @@ describe("report: foundation path (non-statistical claim)", () => {
     render(<ReportView report={report} />);
     expect(screen.getByText("Could not verify")).toBeInTheDocument();
     expect(screen.getByText("Factual claim")).toBeInTheDocument();
-    expect(screen.getByText(/checkable assertion sourceroot identified/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /sourceroot understood this as/i })).toBeInTheDocument();
     // evidence WAS recovered …
     expect(screen.getByRole("heading", { name: /evidence from source/i })).toBeInTheDocument();
     expect(screen.getByText(/Call-centre employees randomly assigned/)).toBeInTheDocument();
     // … but no analyzer exists, so no comparison rows and no numeric target UI
     expect(screen.queryByRole("heading", { name: /claim vs\. source/i })).toBeNull();
-    expect(screen.queryByText(/checkable statistic/i)).toBeNull();
+    expect(screen.queryByText("Statistic:")).toBeNull();
     expect(screen.getByText(/no analyzer for non-numeric findings/i)).toBeInTheDocument();
   });
 

@@ -19,17 +19,35 @@ export function ReportView({ report }: { report: Report }) {
   const meta = VERDICT_META[report.verdict];
   const hasEvidence = report.passage !== null;
   const hasComparison = report.comparisons.length > 0;
+  const notice = report.notice ?? null;
 
   return (
     <article className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-14">
-      {/* 1. Verdict */}
+      {/* 1. Verdict — in demo mode the notice replaces the usual explanation so
+          "could not verify" is never read as "searched and failed". */}
       <header className="flex flex-col items-start gap-3">
         <VerdictBadge verdict={report.verdict} size="lg" />
-        <p className="max-w-2xl text-lg text-ink-soft">{meta.description}</p>
+        {notice ? (
+          <div
+            role="status"
+            data-testid="demo-notice"
+            className="max-w-2xl rounded-xl border border-neutral-line bg-neutral-soft px-5 py-4 text-neutral"
+          >
+            <p className="text-base font-semibold">{notice.title}</p>
+            <p className="mt-1 text-base">{notice.body}</p>
+          </div>
+        ) : (
+          <p className="max-w-2xl text-lg text-ink-soft">{meta.description}</p>
+        )}
       </header>
 
-      {/* 2. Your claim */}
-      <ClaimSummary claimText={report.claimText} claimType={report.claimType} analysis={report.analysis} />
+      {/* 2. Your claim (verbatim) + interpretation (separate) */}
+      <ClaimSummary
+        claimText={report.claimText}
+        extractedClaim={report.extractedClaim}
+        claimType={report.claimType}
+        analysis={report.analysis}
+      />
 
       {/* 3. What SourceRoot found */}
       <section aria-labelledby="finding-heading">
@@ -48,20 +66,22 @@ export function ReportView({ report }: { report: Report }) {
       {/* 5. Claim vs. source — primary */}
       {hasComparison && <ComparisonTable comparisons={report.comparisons} summary={report.summary} />}
 
-      {/* 6. Source details — secondary */}
-      <SourceCard source={report.source} />
+      {/* 6. Source details — secondary. Hidden when no search ran: "no document
+          reached" would falsely imply SourceRoot looked. */}
+      {!(notice && report.source === null) && <SourceCard source={report.source} />}
 
       {/* 7. Trail — secondary */}
       {report.trail.length > 0 && <SourceTrail steps={report.trail} />}
 
       <footer className="flex flex-col items-start gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-ink-muted">
-          SourceRoot shows how the claim compares with the evidence it could reach. It does not rule on whether the
-          claim is true or false.
+          {notice
+            ? "Connect the SourceRoot backend to run a real investigation."
+            : "SourceRoot shows how the claim compares with the evidence it could reach. It does not rule on whether the claim is true or false."}
         </p>
         <Link
           href="/"
-          className="inline-flex min-h-12 items-center rounded-xl bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong"
+          className="inline-flex min-h-12 shrink-0 items-center whitespace-nowrap rounded-xl bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong"
         >
           Investigate another claim
         </Link>

@@ -9,8 +9,9 @@
  */
 
 import type { CreatedInvestigation, Investigation, InvestigationErrorKind, Report } from "@/lib/types";
-import { MOCK_LATENCY_MS, buildMockInvestigation, makeMockInvestigationId } from "@/mocks/investigation";
-import { MOCK_REPORTS, pickMockReportSlug } from "@/mocks/report";
+import { MOCK_LATENCY_MS, buildMockInvestigation } from "@/mocks/investigation";
+import { MOCK_REPORTS, buildReportForRecord, matchDemoSlug } from "@/mocks/report";
+import { mockStore, newMockInvestigationId } from "@/mocks/store";
 
 export const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS !== "false";
 
@@ -95,21 +96,43 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/**
+ * Mock mode stores the EXACT submitted text and hands it back unchanged from
+ * getInvestigation() and getReport(). A claim only receives fixture evidence if
+ * it is an explicitly declared demo claim; anything else gets the generic
+ * demo-mode report, which fabricates nothing.
+ */
 async function mockCreateInvestigation(text: string): Promise<CreatedInvestigation> {
   await delay(MOCK_LATENCY_MS);
   const trimmed = text.trim();
   // Reject only what is clearly unusable: nothing, or no words at all.
   // Absence of a number is NOT a rejection criterion.
   if (!trimmed || !/\p{L}/u.test(trimmed)) throw new ApiError("not_checkable");
-  return { id: makeMockInvestigationId(pickMockReportSlug(trimmed), Date.now()) };
+
+  const now = Date.now();
+  const id = newMockInvestigationId(now);
+  mockStore.save({
+    id,
+    claimText: trimmed,
+    createdAt: new Date(now).toISOString(),
+    startedAt: now,
+    demoSlug: matchDemoSlug(trimmed),
+    status: "queued",
+  });
+  return { id, claimText: trimmed };
 }
 
 async function mockGetInvestigation(id: string): Promise<Investigation | null> {
   await delay(MOCK_LATENCY_MS);
-  return buildMockInvestigation(id);
+  const record = mockStore.get(id);
+  return record ? buildMockInvestigation(record) : null;
 }
 
 async function mockGetReport(slug: string): Promise<Report | null> {
   await delay(MOCK_LATENCY_MS);
+  // Reports for real submissions are keyed by investigation id.
+  const record = mockStore.get(slug);
+  if (record) return buildReportForRecord(record);
+  // Fixture slugs remain directly addressable (design review, README smoke test).
   return MOCK_REPORTS[slug] ?? null;
 }

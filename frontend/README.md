@@ -84,14 +84,30 @@ In mock mode:
 
 - Only empty input, or input with no letters at all, is rejected (`not_checkable`).
   **Absence of a number is not a rejection criterion.**
-- Claims mentioning teenagers / social media → statistical, **figure mismatch**.
-- Claims mentioning sleep / Canada → statistical, **figure confirmed**.
-- Claims mentioning remote work / productivity → factual, foundation path.
-- Claims mentioning the WHO / loneliness → attribution, foundation path.
-- Anything else with a number → statistical **could not verify**; anything else
-  without one → the factual foundation-path report.
-- Statistical claims show one extra progress stage, "Analyzing the statistic",
-  once the claim type has been identified. Other claim types do not.
+- `createInvestigation(text)` stores the **exact** submitted text in a
+  sessionStorage-backed store (`mocks/store.ts`, key
+  `sourceroot:investigation:<id>`) and returns `{ id, claimText }`. The record
+  survives a page refresh for the browser session. Nothing about the claim is
+  put in the URL.
+- `getInvestigation(id)` and `getReport(id)` read that record back. The report
+  slug **is** the investigation id, and `report.claimText` is always the stored
+  text — never a fixture's.
+- **Known demo claims** (the three home-page examples, the two other fixtures,
+  and the explicit aliases in `DEMO_ALIASES`) receive their predefined fixture
+  report — source, passage, comparison, trail — with the typed text as
+  `claimText`. Matching is exact after trivial normalization (trim, case,
+  whitespace, wrapping quotes, trailing period). No keyword or semantic guessing.
+- **Any other claim** receives the generic demo-mode report: `could_not_verify`
+  with a visible "Demo mode — no investigation has been run" notice, `source`
+  and `passage` `null`, no comparison, no trail, no interpretation. Mock mode
+  never fabricates evidence for a claim it has no fixture for.
+- Fixture slugs (`/r/teens-social-media-70` etc.) remain directly addressable
+  for design review.
+- Because the store lives in the browser, `/r/[slug]` fetches client-side in
+  mock mode (`components/ReportLoader.tsx`). In live mode it fetches on the
+  server as before.
+- Statistical demo claims show one extra progress stage, "Analyzing the
+  statistic", once the claim type has been identified. Other claims do not.
 - Progress speed is controlled in one place: `MOCK_STAGE_INTERVAL_MS` in `mocks/investigation.ts`.
 
 The mock sources are fictional (DOIs use the unresolvable `10.0000` prefix).
@@ -113,6 +129,7 @@ frontend/
 │   ├── ClaimInput.tsx             # client: textarea, examples, validation states
 │   ├── InvestigationProgress.tsx  # client: polling + StageList
 │   ├── StageList.tsx              # done / active / pending steps (no fake %)
+│   ├── ReportLoader.tsx           # client: fetches a report via lib/api (mock mode)
 │   ├── ReportView.tsx             # composes the report in reading order
 │   ├── VerdictBadge.tsx           # icon + words for the 3 verdicts
 │   ├── StatusPill.tsx             # match / mismatch / unknown
@@ -127,8 +144,9 @@ frontend/
 │   ├── api.ts                     # THE backend boundary (mock or FastAPI)
 │   └── utils.ts                   # verdict/status copy, tones, helpers
 ├── mocks/
-│   ├── report.ts                  # 5 reports: 3 statistical (one per outcome) + factual + attribution
-│   └── investigation.ts           # deterministic mock progress
+│   ├── report.ts                  # demo fixtures, exact-match lookup, generic demo-mode report
+│   ├── investigation.ts           # deterministic mock progress from a stored record
+│   └── store.ts                   # sessionStorage-backed mock investigation store
 ├── tests/                         # Vitest + Testing Library
 ├── public/
 ├── package.json, tsconfig.json, next.config.ts, postcss.config.mjs, vitest.config.ts
@@ -145,7 +163,7 @@ Set `NEXT_PUBLIC_USE_MOCKS=false` and `NEXT_PUBLIC_API_BASE_URL=http://<fastapi-
 
 | Function | Request | Response type |
 |---|---|---|
-| `createInvestigation(text)` | `POST /api/investigations` `{ text }` | `{ id }` — any `422` → `not_checkable` (a `reason_code` such as `no_statistic` is kept as the error message only; it is analyzer information, not a separate rejection) |
+| `createInvestigation(text)` | `POST /api/investigations` `{ text }` | `{ id, claimText }` — any `422` → `not_checkable` (a `reason_code` such as `no_statistic` is kept as the error message only; it is analyzer information, not a separate rejection) |
 | `getInvestigation(id)` | `GET /api/investigations/{id}` | `Investigation` (`lib/types.ts`) — includes `claimType: ClaimType \| null` |
 | `getReport(slug)` | `GET /api/r/{slug}` | `Report` (`lib/types.ts`) — includes `claimType` and a discriminated `analysis` |
 
@@ -158,10 +176,14 @@ never change. Outcome values are the backend's exact three: `figure_confirmed`,
 
 ```ts
 Report {
+  claimText: string;               // EXACT user input — "Your claim" renders this and nothing else
+  extractedClaim?: string | null;  // optional interpretation — "SourceRoot understood this as"
   claimType: "statistical" | "factual" | "quotation" | "attribution" | "event" | "unknown";
   verdict:   "figure_confirmed" | "figure_mismatch" | "could_not_verify";
   analysis:  { type: "statistical"; target: StatisticalTarget }
-           | { type: "general"; assertion: string; details: {label, value}[] };
+           | { type: "general"; assertion: string; details: {label, value}[] }
+           | { type: "none" };
+  notice?:   { title; body } | null;  // only when no real investigation produced the report
   comparisons: ComparisonItem[];   // [] when no analyzer produced a comparison
   source, passage, finding, summary, trail  // unchanged
 }
@@ -177,14 +199,15 @@ it under `analysis` (or `lib/api.ts` can wrap it during the transition).
 2. Click each example claim → Investigate → watch the steps (eight for the statistical one) → land on the report.
 3. Confirm all three outcomes render: `/r/teens-social-media-70`, `/r/canada-adults-sleep-35`, `/r/office-worker-emails-121`.
 4. Confirm the foundation path renders: `/r/remote-work-productivity`, `/r/who-loneliness-risk` — evidence shown, no comparison table.
-5. Paste "Coffee is good for you." → it is **accepted** and routed to a foundation-path report.
+5. Paste "Coffee is good for you." → it is **accepted**; the progress page and the report both show exactly that text, with the demo-mode notice and no source/evidence. Refresh the report page: it is still there.
 6. Tab through the home page: skip link, nav, textarea, button, examples all reachable with a visible focus ring.
 7. Resize to a phone width: no horizontal scrolling; comparison rows stack.
 
 ## Known limitations
 
 - Everything is sample data. No investigation is real until FastAPI is connected.
-- Mock claim-type detection is a keyword/regex guess used only to pick a sample report; the real classification is the backend's.
+- Mock mode stores investigations in sessionStorage: they survive refresh but not a new tab/session, and a report URL cannot be opened in another browser.
+- Mock claim-type detection exists only for the declared demo fixtures; arbitrary claims get no analysis at all until the backend exists.
 - Non-statistical analyzers (quotation, attribution, event, general factual) are **not implemented**; those claims run the foundation path and end in `could_not_verify` with whatever evidence was recovered.
 - Progress stages are simulated on a timer; the real backend will drive them from job state.
 - "How it works" / "About" are sections on the home page, not separate routes.

@@ -1,11 +1,12 @@
 /**
- * Mock investigation progress. The investigation id encodes which report it
- * leads to and when it started, so progress is deterministic, survives a page
- * refresh, and needs no storage.
+ * Mock investigation progress, derived from a stored record. Progress is a
+ * function of elapsed time since the record's startedAt, so it is deterministic
+ * and survives a page refresh without any timers or extra state.
  */
 
 import type { ClaimType, Investigation, InvestigationStage } from "@/lib/types";
 import { MOCK_REPORTS } from "@/mocks/report";
+import type { MockInvestigationRecord } from "@/mocks/store";
 
 /** The ONE place that controls how fast the mock investigation advances. */
 export const MOCK_STAGE_INTERVAL_MS = 900;
@@ -38,22 +39,6 @@ const ANALYZER_STAGES: Partial<Record<ClaimType, { before: string; stage: { id: 
   statistical: { before: "comparing", stage: { id: "statistic", label: "Analyzing the statistic" } },
 };
 
-const ID_PREFIX = "inv_";
-
-export function makeMockInvestigationId(reportSlug: string, startedAt: number): string {
-  return `${ID_PREFIX}${reportSlug}_${startedAt.toString(36)}`;
-}
-
-function parseMockInvestigationId(id: string): { reportSlug: string; startedAt: number } | null {
-  if (!id.startsWith(ID_PREFIX)) return null;
-  const body = id.slice(ID_PREFIX.length);
-  const sep = body.lastIndexOf("_");
-  if (sep <= 0) return null;
-  const startedAt = parseInt(body.slice(sep + 1), 36);
-  if (Number.isNaN(startedAt)) return null;
-  return { reportSlug: body.slice(0, sep), startedAt };
-}
-
 /** Stage list for a claim type: foundation stages plus any analyzer sub-stage. */
 export function stageLabelsFor(claimType: ClaimType | null): ReadonlyArray<{ id: string; label: string }> {
   const extra = claimType ? ANALYZER_STAGES[claimType] : undefined;
@@ -69,27 +54,29 @@ export function buildStages(completed: number, claimType: ClaimType | null = nul
   }));
 }
 
-export function buildMockInvestigation(id: string, now: number = Date.now()): Investigation | null {
-  const parsed = parseMockInvestigationId(id);
-  if (!parsed) return null;
-  const report = MOCK_REPORTS[parsed.reportSlug];
-  if (!report) return null;
+/**
+ * Progress view of a stored record. The claim type comes from the matched demo
+ * fixture (if any); arbitrary claims have no analysis in mock mode, so their
+ * type stays null and they animate through the foundation stages only.
+ */
+export function buildMockInvestigation(record: MockInvestigationRecord, now: number = Date.now()): Investigation {
+  const demoType = record.demoSlug ? (MOCK_REPORTS[record.demoSlug]?.claimType ?? null) : null;
 
-  const total = stageLabelsFor(report.claimType).length;
-  const elapsed = Math.max(0, now - parsed.startedAt);
+  const total = stageLabelsFor(demoType).length;
+  const elapsed = Math.max(0, now - record.startedAt);
   const completed = Math.min(total, Math.floor(elapsed / MOCK_STAGE_INTERVAL_MS));
   const done = completed >= total;
   const claimTypeKnown = completed >= CLAIM_TYPE_KNOWN_AFTER;
+  const claimType = claimTypeKnown ? demoType : null;
 
   return {
-    id,
-    claimText: report.claimText,
+    id: record.id,
+    claimText: record.claimText, // verbatim from the store — never from a fixture
     status: done ? "done" : completed === 0 ? "queued" : "running",
-    // The analyzer sub-stage only appears once the claim type has been identified,
-    // mirroring a backend that decides which analyzer to run at that point.
-    claimType: claimTypeKnown ? report.claimType : null,
-    stages: buildStages(completed, claimTypeKnown ? report.claimType : null),
-    reportSlug: done ? report.slug : null,
+    claimType,
+    stages: buildStages(completed, claimType),
+    // The report slug IS the investigation id, so /r/[slug] can find the stored record.
+    reportSlug: done ? record.id : null,
     error: null,
   };
 }

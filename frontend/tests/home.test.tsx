@@ -42,7 +42,7 @@ describe("home page", () => {
     await user.type(screen.getByRole("textbox", { name: /paste a claim/i }), "70% of teenagers are addicted to social media.");
     await user.click(screen.getByRole("button", { name: /investigate claim/i }));
     await vi.waitFor(() => expect(push).toHaveBeenCalledTimes(1));
-    expect(push.mock.calls[0][0]).toMatch(/^\/investigation\/inv_teens-social-media-70_/);
+    expect(push.mock.calls[0][0]).toMatch(/^\/investigation\/inv_/);
   });
 
   it("accepts a non-statistical factual claim (no digits) and navigates", async () => {
@@ -54,18 +54,19 @@ describe("home page", () => {
     );
     await user.click(screen.getByRole("button", { name: /investigate claim/i }));
     await vi.waitFor(() => expect(push).toHaveBeenCalledTimes(1));
-    expect(push.mock.calls[0][0]).toMatch(/^\/investigation\/inv_remote-work-productivity_/);
+    expect(push.mock.calls[0][0]).toMatch(/^\/investigation\/inv_/);
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("accepts an attribution claim and an unfamiliar claim without a number", async () => {
+  it("accepts an unfamiliar claim without a number", async () => {
     const user = userEvent.setup();
     render(<HomePage />);
     const box = screen.getByRole("textbox", { name: /paste a claim/i });
     await user.type(box, "The WHO said loneliness poses a major public-health risk.");
     await user.click(screen.getByRole("button", { name: /investigate claim/i }));
     await vi.waitFor(() => expect(push).toHaveBeenCalledTimes(1));
-    expect(push.mock.calls[0][0]).toMatch(/^\/investigation\/inv_who-loneliness-risk_/);
+    expect(push.mock.calls[0][0]).toMatch(/^\/investigation\/inv_/);
+    expect(screen.queryByRole("alert")).toBeNull();
   });
 
   it("asks for input when submitted empty, without calling the API", async () => {

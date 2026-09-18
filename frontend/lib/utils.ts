@@ -87,18 +87,6 @@ export const ERROR_COPY: Record<InvestigationErrorKind, { title: string; hint: s
   },
 };
 
-const NUMBER_WORDS =
-  /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|third|quarter|twice|double|triple)\b/i;
-
-/**
- * Cheap heuristic used ONLY by mock mode to guess whether the statistical
- * analyzer would apply. It is an analyzer-selection hint, never an input gate:
- * a claim without a number is still a valid claim.
- */
-export function looksLikeStatistic(text: string): boolean {
-  return /\d/.test(text) || NUMBER_WORDS.test(text);
-}
-
 export function formatSourceMeta(publisher?: string | null, year?: number | null): string | null {
   const parts = [publisher, year ? String(year) : null].filter(Boolean);
   return parts.length ? parts.join(" · ") : null;

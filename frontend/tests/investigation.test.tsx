@@ -7,9 +7,13 @@ import {
   STAGE_LABELS,
   buildMockInvestigation,
   buildStages,
-  makeMockInvestigationId,
   stageLabelsFor,
 } from "@/mocks/investigation";
+import type { MockInvestigationRecord } from "@/mocks/store";
+
+function record(claimText: string, demoSlug: string | null, startedAt: number): MockInvestigationRecord {
+  return { id: "inv_test", claimText, createdAt: new Date(startedAt).toISOString(), startedAt, demoSlug, status: "queued" };
+}
 
 describe("stage list", () => {
   it("renders done / active / pending states in plain English", () => {
@@ -38,43 +42,50 @@ describe("stage list", () => {
 });
 
 describe("mock investigation", () => {
-  it("advances deterministically and finishes with the report slug (statistical)", () => {
+  it("advances deterministically and finishes with the report slug (statistical demo)", () => {
     const start = 1_000_000;
-    const id = makeMockInvestigationId("teens-social-media-70", start);
+    const typed = "70% of teenagers are addicted to social media.";
+    const rec = record(typed, "teens-social-media-70", start);
 
-    const fresh = buildMockInvestigation(id, start);
-    expect(fresh?.status).toBe("queued");
-    expect(fresh?.claimType).toBeNull(); // not identified yet
-    expect(fresh?.stages.filter((s) => s.state === "done")).toHaveLength(0);
+    const fresh = buildMockInvestigation(rec, start);
+    expect(fresh.status).toBe("queued");
+    expect(fresh.claimText).toBe(typed); // the typed text, not the fixture's
+    expect(fresh.claimType).toBeNull(); // not identified yet
+    expect(fresh.stages.filter((s) => s.state === "done")).toHaveLength(0);
 
-    const midway = buildMockInvestigation(id, start + 3 * MOCK_STAGE_INTERVAL_MS);
-    expect(midway?.status).toBe("running");
-    expect(midway?.claimType).toBe("statistical");
-    expect(midway?.stages.filter((s) => s.state === "done")).toHaveLength(3);
-    expect(midway?.stages.map((s) => s.id)).toContain("statistic");
-    expect(midway?.reportSlug).toBeNull();
+    const midway = buildMockInvestigation(rec, start + 3 * MOCK_STAGE_INTERVAL_MS);
+    expect(midway.status).toBe("running");
+    expect(midway.claimType).toBe("statistical");
+    expect(midway.stages.filter((s) => s.state === "done")).toHaveLength(3);
+    expect(midway.stages.map((s) => s.id)).toContain("statistic");
+    expect(midway.reportSlug).toBeNull();
 
     const total = stageLabelsFor("statistical").length;
-    const done = buildMockInvestigation(id, start + total * MOCK_STAGE_INTERVAL_MS);
-    expect(done?.status).toBe("done");
-    expect(done?.reportSlug).toBe("teens-social-media-70");
+    const done = buildMockInvestigation(rec, start + total * MOCK_STAGE_INTERVAL_MS);
+    expect(done.status).toBe("done");
+    expect(done.reportSlug).toBe(rec.id); // report is keyed by investigation id
   });
 
-  it("runs a non-statistical claim through the foundation stages only", () => {
+  it("runs a factual demo claim through the foundation stages only", () => {
     const start = 1_000_000;
-    const id = makeMockInvestigationId("remote-work-productivity", start);
-    const midway = buildMockInvestigation(id, start + 3 * MOCK_STAGE_INTERVAL_MS);
-    expect(midway?.claimType).toBe("factual");
-    expect(midway?.stages).toHaveLength(STAGE_LABELS.length);
-    expect(midway?.stages.map((s) => s.id)).not.toContain("statistic");
+    const rec = record("Researchers found that remote work improves employee productivity.", "remote-work-productivity", start);
+    const midway = buildMockInvestigation(rec, start + 3 * MOCK_STAGE_INTERVAL_MS);
+    expect(midway.claimType).toBe("factual");
+    expect(midway.stages).toHaveLength(STAGE_LABELS.length);
+    expect(midway.stages.map((s) => s.id)).not.toContain("statistic");
 
-    const done = buildMockInvestigation(id, start + STAGE_LABELS.length * MOCK_STAGE_INTERVAL_MS);
-    expect(done?.status).toBe("done");
-    expect(done?.reportSlug).toBe("remote-work-productivity");
+    const done = buildMockInvestigation(rec, start + STAGE_LABELS.length * MOCK_STAGE_INTERVAL_MS);
+    expect(done.status).toBe("done");
+    expect(done.reportSlug).toBe(rec.id);
   });
 
-  it("returns null for ids it does not recognize", () => {
-    expect(buildMockInvestigation("nonsense")).toBeNull();
-    expect(buildMockInvestigation(makeMockInvestigationId("no-such-report", 5))).toBeNull();
+  it("keeps an arbitrary claim verbatim with no claim type and no analyzer stage", () => {
+    const start = 1_000_000;
+    const typed = "42% of Americans drink coffee before work.";
+    const rec = record(typed, null, start);
+    const late = buildMockInvestigation(rec, start + 5 * MOCK_STAGE_INTERVAL_MS);
+    expect(late.claimText).toBe(typed);
+    expect(late.claimType).toBeNull();
+    expect(late.stages).toHaveLength(STAGE_LABELS.length);
   });
 });

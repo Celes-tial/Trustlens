@@ -13,8 +13,13 @@
  */
 
 import type { Report } from "@/lib/types";
-import { looksLikeStatistic } from "@/lib/utils";
+import type { MockInvestigationRecord } from "@/mocks/store";
 
+/**
+ * DEMO FIXTURES. Each is tied to ONE specific claim (plus explicit aliases below).
+ * A fixture's evidence, source, comparison, and trail must never be attached to
+ * any other claim — see matchDemoSlug() / buildGenericMockReport().
+ */
 export const MOCK_REPORTS: Record<string, Report> = {
   // --- statistical · figure_mismatch — number matches, population + meaning changed
   "teens-social-media-70": {
@@ -23,6 +28,7 @@ export const MOCK_REPORTS: Record<string, Report> = {
     claimType: "statistical",
     verdict: "figure_mismatch",
     claimText: "Studies show 70% of teenagers are addicted to social media.",
+    extractedClaim: "70% of teenagers are addicted to social media.",
     analysis: {
       type: "statistical",
       target: {
@@ -100,6 +106,7 @@ export const MOCK_REPORTS: Record<string, Report> = {
     claimType: "statistical",
     verdict: "figure_confirmed",
     claimText: "Around 35% of adults in Canada get less than 7 hours of sleep per night.",
+    extractedClaim: "About 35% of Canadian adults sleep less than 7 hours per night.",
     analysis: {
       type: "statistical",
       target: {
@@ -171,6 +178,7 @@ export const MOCK_REPORTS: Record<string, Report> = {
     claimType: "statistical",
     verdict: "could_not_verify",
     claimText: "The average office worker receives 121 emails per day.",
+    extractedClaim: "Office workers receive an average of 121 emails per day.",
     analysis: {
       type: "statistical",
       target: {
@@ -308,16 +316,96 @@ export const EXAMPLE_CLAIMS: Array<{ slug: string; text: string }> = [
   "who-loneliness-risk", // attribution
 ].map((slug) => ({ slug, text: MOCK_REPORTS[slug].claimText }));
 
+// --- demo matching -----------------------------------------------------------
+
 /**
- * Routes a submitted claim to a mock report. Mirrors "identify claim type":
- * statistical-looking text goes to the specialized analyzer's reports, other
- * text to a foundation-path report. Unknown claims get the honest default.
+ * Explicit alternate phrasings that map to a fixture. Add to this list on
+ * purpose; nothing else is ever matched. Every fixture's own claimText is
+ * implicitly a key.
  */
-export function pickMockReportSlug(text: string): string {
-  const t = text.toLowerCase();
-  if (/(teen|social media|addict)/.test(t)) return "teens-social-media-70";
-  if (/(sleep|canada)/.test(t)) return "canada-adults-sleep-35";
-  if (/(remote|work from home|productiv)/.test(t)) return "remote-work-productivity";
-  if (/(who\b|world health|lonel)/.test(t)) return "who-loneliness-risk";
-  return looksLikeStatistic(t) ? "office-worker-emails-121" : "remote-work-productivity";
+const DEMO_ALIASES: Record<string, string[]> = {
+  "teens-social-media-70": ["70% of teenagers are addicted to social media."],
+};
+
+/**
+ * Normalization for LOOKUP ONLY: trim, lowercase, collapse whitespace, strip
+ * wrapping quotes and a trailing period. It never rewrites the claim the user
+ * sees — the stored claimText is always the raw input.
+ */
+export function normalizeDemoKey(text: string): string {
+  return text
+    .trim()
+    .replace(/^[\u201c\u201d"'\s]+|[\u201c\u201d"'\s]+$/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/\.$/, "")
+    .toLowerCase();
+}
+
+const DEMO_INDEX: Map<string, string> = (() => {
+  const index = new Map<string, string>();
+  for (const [slug, report] of Object.entries(MOCK_REPORTS)) {
+    index.set(normalizeDemoKey(report.claimText), slug);
+    for (const alias of DEMO_ALIASES[slug] ?? []) index.set(normalizeDemoKey(alias), slug);
+  }
+  return index;
+})();
+
+/** Fixture slug for a submitted claim, or null. Exact (normalized) match only — no guessing. */
+export function matchDemoSlug(text: string): string | null {
+  return DEMO_INDEX.get(normalizeDemoKey(text)) ?? null;
+}
+
+// --- report builders for stored investigations -------------------------------
+
+export const DEMO_MODE_NOTICE = {
+  title: "Demo mode — no investigation has been run",
+  body:
+    "The SourceRoot investigation backend is not connected yet. Your claim has been preserved exactly as you entered it, but no evidence search, source tracing, or comparison has been performed.",
+};
+
+/**
+ * The ONLY report an arbitrary (non-demo) claim can receive in mock mode.
+ * It fabricates nothing: no source, no passage, no comparison, no trail.
+ */
+export function buildGenericMockReport(record: Pick<MockInvestigationRecord, "id" | "claimText">): Report {
+  return {
+    id: record.id,
+    slug: record.id,
+    claimType: "unknown",
+    verdict: "could_not_verify",
+    claimText: record.claimText,
+    extractedClaim: null,
+    analysis: { type: "none" },
+    notice: DEMO_MODE_NOTICE,
+    source: null,
+    passage: null,
+    comparisons: [],
+    finding: "No real investigation has been run in mock mode.",
+    summary:
+      "\u201cCould not verify\u201d here means only that this frontend is running in demo mode and the SourceRoot backend has not investigated the claim. It is not a finding about the claim.",
+    trail: [],
+  };
+}
+
+/**
+ * A demo fixture re-issued for a specific investigation: the fixture's evidence
+ * with the user's EXACT text as claimText (and in the trail's first step).
+ */
+export function buildDemoReport(record: MockInvestigationRecord, demoSlug: string): Report | null {
+  const fixture = MOCK_REPORTS[demoSlug];
+  if (!fixture) return null;
+  return {
+    ...fixture,
+    id: record.id,
+    slug: record.id,
+    claimText: record.claimText,
+    trail: fixture.trail.map((step) =>
+      step.kind === "claim" ? { ...step, detail: `\u201c${record.claimText}\u201d` } : step,
+    ),
+  };
+}
+
+/** Report for a stored investigation: demo fixture if matched, otherwise the honest generic report. */
+export function buildReportForRecord(record: MockInvestigationRecord): Report {
+  return (record.demoSlug && buildDemoReport(record, record.demoSlug)) || buildGenericMockReport(record);
 }

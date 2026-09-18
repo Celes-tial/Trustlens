@@ -63,8 +63,13 @@ export interface GeneralEvidenceAnalysis {
   details: Array<{ label: string; value: string }>;
 }
 
+/** No interpretation was produced (e.g. demo mode: no investigation has run). */
+export interface NoAnalysis {
+  type: "none";
+}
+
 /** Discriminated union. Add QuotationAnalysis, AttributionAnalysis… here as analyzers land. */
-export type ClaimAnalysis = StatisticalAnalysis | GeneralEvidenceAnalysis;
+export type ClaimAnalysis = StatisticalAnalysis | GeneralEvidenceAnalysis | NoAnalysis;
 
 // --- evidence ----------------------------------------------------------------
 
@@ -109,9 +114,24 @@ export interface Report {
   slug: string;
   claimType: ClaimType;
   verdict: Verdict;
+  /**
+   * The EXACT text the user submitted. Never paraphrased, never replaced by an
+   * interpretation. "Your claim" in the UI renders this and nothing else.
+   */
   claimText: string;
+  /**
+   * Optional one-line structured interpretation ("SourceRoot understood this as").
+   * Always shown separately from claimText; never substituted for it.
+   */
+  extractedClaim?: string | null;
   /** Analyzer-specific decomposition. Statistical fields live here, not on the report. */
   analysis: ClaimAnalysis;
+  /**
+   * Present when NO real investigation produced this report (mock/demo mode).
+   * The UI shows it prominently so "could not verify" is never read as
+   * "SourceRoot searched and failed".
+   */
+  notice?: { title: string; body: string } | null;
   source: SourceInfo | null;
   passage: EvidencePassage | null;
   /** Dimension rows. Empty when no analyzer produced a comparison. */
@@ -162,4 +182,6 @@ export interface Investigation {
 
 export interface CreatedInvestigation {
   id: string;
+  /** Echo of the exact submitted text, so callers can confirm nothing was altered. */
+  claimText: string;
 }
