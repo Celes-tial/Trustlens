@@ -11,8 +11,8 @@ __pycache__/
 .env
 .env.local
 
-# Runtime data
-data/blobs/
+# Runtime data (content-addressed document blobs, at any depth — e.g. backend/data/blobs/)
+**/data/blobs/
 
 # Node
 node_modules/

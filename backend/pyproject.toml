@@ -5,7 +5,15 @@ description = "SourceRoot v1 — statistical claim provenance (backend contracts
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "pydantic>=2.11",
-    "httpx>=0.27",             # Ollama / OpenAlex / SearXNG (services/*)
+    "httpx>=0.27",             # Ollama / OpenAlex / SearXNG / document fetch (services/*)
+    # Document parsing (sourceroot/parsing/). PyMuPDF is the primary PDF text layer;
+    # pdfplumber is the preferred table backend (tables.py falls back to PyMuPDF's
+    # find_tables — a port of pdfplumber's algorithm — when pdfplumber is not importable,
+    # e.g. 32-bit Windows where its `cryptography` dependency has no wheel).
+    "pymupdf>=1.24",
+    "pdfplumber>=0.11",
+    "beautifulsoup4>=4.12",
+    "readability-lxml>=0.8",
 ]
 
 # Test-only dependencies. Installed by `uv sync` by default; kept out of the
@@ -25,12 +33,13 @@ package = false
 pythonpath = ["."]
 testpaths = ["tests"]
 # Live tests are opt-in:
-#   uv run pytest -m live_llm / -m live_retrieval / -m live_web_retrieval
-addopts = "-q -m 'not live_llm and not live_retrieval and not live_web_retrieval'"
+#   uv run pytest -m live_llm / -m live_retrieval / -m live_web_retrieval / -m live_fetch
+addopts = "-q -m 'not live_llm and not live_retrieval and not live_web_retrieval and not live_fetch'"
 markers = [
     "live_llm: requires a running local Ollama with the configured model (opt-in)",
     "live_retrieval: requires internet access to the real OpenAlex API (opt-in)",
     "live_web_retrieval: requires a reachable SearXNG instance with JSON output (opt-in)",
+    "live_fetch: downloads real public documents over the internet (opt-in)",
 ]
 
 [tool.ruff]

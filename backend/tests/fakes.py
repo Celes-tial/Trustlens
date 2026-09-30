@@ -251,3 +251,74 @@ def fake_link_discoverer(pages: dict[str, Any] | None = None, settings: Settings
     fetcher = FakePageFetcher(pages)
     discoverer = LinkDiscoverer(settings=settings or Settings(), fetcher=fetcher, resolver=public_resolver)
     return discoverer, fetcher
+
+
+# --- document acquisition doubles (services/fetch.py) -----------------------------------
+
+
+class FakeResponse:
+    """Scripted HTTP response for FakeStreamTransport. `body` may be bytes or a list of
+    chunks; `error_after` raises a TransportError mid-stream after that many chunks."""
+
+    def __init__(self, status: int = 200, body: bytes | list[bytes] = b"", headers: dict[str, str] | None = None,
+                 error_after: int | None = None, error_label: str = "timeout"):
+        self.status = status
+        self.headers = {k.lower(): v for k, v in (headers or {}).items()}
+        self._chunks = body if isinstance(body, list) else [body]
+        self._error_after = error_after
+        self._error_label = error_label
+
+    def iter_bytes(self):
+        from sourceroot.services.fetch import TransportError
+
+        for i, chunk in enumerate(self._chunks):
+            if self._error_after is not None and i >= self._error_after:
+                raise TransportError(self._error_label, "simulated mid-stream failure")  # type: ignore[arg-type]
+            yield chunk
+
+
+class FakeStreamTransport:
+    """StreamTransport double: url -> FakeResponse | TransportError | UnsafeURLError.
+    Unknown URLs get a 404. Records every opened URL and the headers sent."""
+
+    def __init__(self, routes: dict[str, Any] | None = None):
+        self.routes = routes or {}
+        self.calls: list[str] = []
+        self.headers_sent: list[dict[str, str]] = []
+        self.timeouts: list[tuple[float, float]] = []
+
+    def open(self, url: str, headers: dict[str, str], *, connect_timeout_s: float, read_timeout_s: float):
+        from contextlib import nullcontext
+
+        self.calls.append(url)
+        self.headers_sent.append(dict(headers))
+        self.timeouts.append((connect_timeout_s, read_timeout_s))
+        item = self.routes.get(url)
+        if item is None:
+            item = FakeResponse(404, b"not found", {"content-type": "text/plain"})
+        if isinstance(item, Exception):
+            raise item
+        return nullcontext(item)
+
+
+def pdf_response(body: bytes, **headers: str) -> FakeResponse:
+    return FakeResponse(200, body, {"content-type": "application/pdf", **headers})
+
+
+def html_response(body: bytes | str, **headers: str) -> FakeResponse:
+    data = body.encode("utf-8") if isinstance(body, str) else body
+    return FakeResponse(200, data, {"content-type": "text/html; charset=utf-8", **headers})
+
+
+def redirect_response(location: str, status: int = 302) -> FakeResponse:
+    return FakeResponse(status, b"", {"location": location})
+
+
+def fake_fetcher(routes: dict[str, Any] | None = None, *, blob_dir, settings: Settings | None = None):
+    """Fetcher wired to a FakeStreamTransport, a temp BlobStore and the public resolver."""
+    from sourceroot.services.blobstore import BlobStore
+    from sourceroot.services.fetch import Fetcher
+
+    transport = FakeStreamTransport(routes)
+    fetcher = Fetcher(settings or Settings(), transport=transport, store=BlobStore(blob_dir), resolver=public_resolver)
+    return fetcher, transport

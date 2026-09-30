@@ -8,8 +8,15 @@ injected):
     run = retrieve_sources_with_trace(claim.target, scholarly=OpenAlexClient(),       # scholarly + web
                                       web=SearXNGClient(), reference_provider=OpenAlexClient(),
                                       link_discoverer=LinkDiscoverer())               # + depth-1 provenance
+
+Acquisition (network, SSRF-safe, via an injected Fetcher):
+
+    from sourceroot.pipeline import acquire
+    acquired = acquire(candidate, fetcher=Fetcher())      # -> AcquisitionResult (.fetch is a FetchResult)
+    parsed = sourceroot.parsing.parse(acquired.fetch)     # -> ParsedDocument | ParseFailure
 """
 
+from sourceroot.pipeline.acquire import AcquisitionResult, UrlChoice, acquire, select_urls
 from sourceroot.pipeline.expand import (
     ExpansionResult,
     ExpansionTrace,
@@ -49,6 +56,10 @@ from sourceroot.pipeline.sources import (
 )
 
 __all__ = [
+    "AcquisitionResult",
+    "UrlChoice",
+    "acquire",
+    "select_urls",
     "ExpansionResult",
     "ExpansionTrace",
     "ProvenanceLink",
