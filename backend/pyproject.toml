@@ -5,7 +5,7 @@ description = "SourceRoot v1 — statistical claim provenance (backend contracts
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "pydantic>=2.11",
-    "httpx>=0.27",      # Ollama HTTP transport (sourceroot/services/llm.py)
+    "httpx>=0.27",             # Ollama / OpenAlex / SearXNG (services/*)
 ]
 
 # Test-only dependencies. Installed by `uv sync` by default; kept out of the
@@ -24,10 +24,13 @@ package = false
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-# Live Ollama tests are opt-in:  uv run pytest -m live_llm
-addopts = "-q -m 'not live_llm'"
+# Live tests are opt-in:
+#   uv run pytest -m live_llm / -m live_retrieval / -m live_web_retrieval
+addopts = "-q -m 'not live_llm and not live_retrieval and not live_web_retrieval'"
 markers = [
     "live_llm: requires a running local Ollama with the configured model (opt-in)",
+    "live_retrieval: requires internet access to the real OpenAlex API (opt-in)",
+    "live_web_retrieval: requires a reachable SearXNG instance with JSON output (opt-in)",
 ]
 
 [tool.ruff]

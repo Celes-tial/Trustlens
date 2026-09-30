@@ -18,6 +18,8 @@ class ConfigError(RuntimeError):
 
 
 SUPPORTED_LLM_BACKENDS: tuple[str, ...] = ("ollama",)
+# "none" disables general-web retrieval (scholarly-only); no paid provider exists.
+SUPPORTED_WEB_SEARCH_PROVIDERS: tuple[str, ...] = ("searxng", "none")
 
 # Model families that emit a "thinking" channel; we disable it for extraction so
 # the response is the JSON object only.
@@ -35,6 +37,49 @@ class Settings:
     llm_seed: int = 7
     llm_num_predict: int = 400
     llm_max_attempts: int = 2  # 1 attempt + 1 structured repair
+
+    # Scholarly retrieval (services/openalex.py). The API key is OPTIONAL: OpenAlex
+    # serves unauthenticated requests; `mailto` opts into the faster polite pool.
+    openalex_base_url: str = "https://api.openalex.org"
+    openalex_api_key: str | None = None
+    openalex_mailto: str | None = None
+    openalex_timeout_s: float = 20.0
+    # Per-query result cap before deduplication (v1: 5-10 is enough).
+    retrieval_per_query_limit: int = 8
+    retrieval_max_queries: int = 5
+
+    # General web / report retrieval (services/searxng.py). Self-hosted SearXNG:
+    # no paid API. "none" turns the web path off.
+    web_search_provider: str = "searxng"
+    searxng_base_url: str = "http://localhost:8080"
+    web_search_timeout_s: float = 20.0
+    web_search_results_per_query: int = 8
+    web_search_max_queries: int = 5
+
+    # Depth-1 source expansion (pipeline/expand.py). 0 disables; 1 is the maximum:
+    # discovered candidates are never expanded themselves.
+    source_expansion_max_depth: int = 1
+    source_expansion_max_parents: int = 3
+    # Link-discovery fetch is NOT document acquisition: small and short by design.
+    link_discovery_timeout_s: float = 10.0
+    link_discovery_max_bytes: int = 512_000
+
+    # Document acquisition (services/fetch.py). This IS the full download path:
+    # streamed, SSRF-validated per hop, hard byte cap, stored by SHA-256.
+    fetch_max_document_bytes: int = 15_728_640     # 15 MB
+    fetch_connect_timeout_s: float = 10.0
+    fetch_read_timeout_s: float = 30.0
+    fetch_max_redirects: int = 4                   # 3-5 per spec; one documented value
+    fetch_contact: str | None = None               # appended to the User-Agent if set
+    blob_dir: str = "data/blobs"                   # content-addressed store, git-ignored
+    # Parsing (parsing/). Parsers run in a bounded subprocess by default.
+    parse_timeout_s: float = 60.0
+    parse_in_subprocess: bool = True
+
+    @property
+    def user_agent(self) -> str:
+        base = "SourceRoot/0.1 academic-capstone"
+        return f"{base} (+{self.fetch_contact})" if self.fetch_contact else base
 
     @property
     def disable_thinking(self) -> bool:
@@ -77,6 +122,49 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     if not 1 <= max_attempts <= 3:
         raise ConfigError("LLM_MAX_ATTEMPTS must be between 1 and 3 (no uncontrolled retries)")
 
+    per_query = _get_int(e, "RETRIEVAL_PER_QUERY_LIMIT", 8)
+    if not 1 <= per_query <= 25:
+        raise ConfigError("RETRIEVAL_PER_QUERY_LIMIT must be between 1 and 25 (v1 never pages)")
+    max_queries = _get_int(e, "RETRIEVAL_MAX_QUERIES", 5)
+    if not 1 <= max_queries <= 8:
+        raise ConfigError("RETRIEVAL_MAX_QUERIES must be between 1 and 8")
+
+    web_provider = e.get("WEB_SEARCH_PROVIDER", "searxng").strip().lower() or "searxng"
+    if web_provider not in SUPPORTED_WEB_SEARCH_PROVIDERS:
+        raise ConfigError(
+            f"WEB_SEARCH_PROVIDER={web_provider!r} is not supported. "
+            f"Supported: {', '.join(SUPPORTED_WEB_SEARCH_PROVIDERS)}. "
+            "SourceRoot does not fall back to a paid search API."
+        )
+    web_per_query = _get_int(e, "WEB_SEARCH_RESULTS_PER_QUERY", 8)
+    if not 1 <= web_per_query <= 25:
+        raise ConfigError("WEB_SEARCH_RESULTS_PER_QUERY must be between 1 and 25")
+    web_max_queries = _get_int(e, "WEB_SEARCH_MAX_QUERIES", 5)
+    if not 1 <= web_max_queries <= 8:
+        raise ConfigError("WEB_SEARCH_MAX_QUERIES must be between 1 and 8")
+    expansion_depth = _get_int(e, "SOURCE_EXPANSION_MAX_DEPTH", 1)
+    if expansion_depth not in (0, 1):
+        raise ConfigError("SOURCE_EXPANSION_MAX_DEPTH must be 0 or 1 (no recursive crawling)")
+    expansion_parents = _get_int(e, "SOURCE_EXPANSION_MAX_PARENTS", 3)
+    if not 1 <= expansion_parents <= 10:
+        raise ConfigError("SOURCE_EXPANSION_MAX_PARENTS must be between 1 and 10")
+    link_max_bytes = _get_int(e, "LINK_DISCOVERY_MAX_BYTES", 512_000)
+    if not 10_000 <= link_max_bytes <= 2_000_000:
+        raise ConfigError("LINK_DISCOVERY_MAX_BYTES must be between 10000 and 2000000")
+
+    max_doc_bytes = _get_int(e, "MAX_DOCUMENT_BYTES", 15_728_640)
+    if not 100_000 <= max_doc_bytes <= 104_857_600:
+        raise ConfigError("MAX_DOCUMENT_BYTES must be between 100000 and 104857600 (100 MB)")
+    max_redirects = _get_int(e, "FETCH_MAX_REDIRECTS", 4)
+    if not 0 <= max_redirects <= 5:
+        raise ConfigError("FETCH_MAX_REDIRECTS must be between 0 and 5")
+    parse_timeout = _get_float(e, "PARSE_TIMEOUT_S", 60.0)
+    if not 1.0 <= parse_timeout <= 600.0:
+        raise ConfigError("PARSE_TIMEOUT_S must be between 1 and 600")
+    parse_subprocess_raw = e.get("PARSE_IN_SUBPROCESS", "true").strip().lower()
+    if parse_subprocess_raw not in ("true", "false", "1", "0", "yes", "no", ""):
+        raise ConfigError("PARSE_IN_SUBPROCESS must be true or false")
+
     return Settings(
         llm_backend=backend,
         ollama_base_url=e.get("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/"),
@@ -86,4 +174,29 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         llm_seed=_get_int(e, "LLM_SEED", 7),
         llm_num_predict=_get_int(e, "LLM_NUM_PREDICT", 400),
         llm_max_attempts=max_attempts,
+        openalex_base_url=e.get("OPENALEX_BASE_URL", "https://api.openalex.org").strip().rstrip("/")
+        or "https://api.openalex.org",
+        openalex_api_key=e.get("OPENALEX_API_KEY", "").strip() or None,
+        openalex_mailto=e.get("OPENALEX_MAILTO", "").strip() or None,
+        openalex_timeout_s=_get_float(e, "OPENALEX_TIMEOUT_S", 20.0),
+        retrieval_per_query_limit=per_query,
+        retrieval_max_queries=max_queries,
+        web_search_provider=web_provider,
+        searxng_base_url=e.get("SEARXNG_BASE_URL", "http://localhost:8080").strip().rstrip("/")
+        or "http://localhost:8080",
+        web_search_timeout_s=_get_float(e, "WEB_SEARCH_TIMEOUT_S", 20.0),
+        web_search_results_per_query=web_per_query,
+        web_search_max_queries=web_max_queries,
+        source_expansion_max_depth=expansion_depth,
+        source_expansion_max_parents=expansion_parents,
+        link_discovery_timeout_s=_get_float(e, "LINK_DISCOVERY_TIMEOUT_S", 10.0),
+        link_discovery_max_bytes=link_max_bytes,
+        fetch_max_document_bytes=max_doc_bytes,
+        fetch_connect_timeout_s=_get_float(e, "FETCH_CONNECT_TIMEOUT_S", 10.0),
+        fetch_read_timeout_s=_get_float(e, "FETCH_READ_TIMEOUT_S", 30.0),
+        fetch_max_redirects=max_redirects,
+        fetch_contact=(e.get("FETCH_CONTACT") or e.get("OPENALEX_MAILTO") or "").strip() or None,
+        blob_dir=e.get("BLOB_DIR", "data/blobs").strip() or "data/blobs",
+        parse_timeout_s=parse_timeout,
+        parse_in_subprocess=parse_subprocess_raw in ("true", "1", "yes", ""),
     )

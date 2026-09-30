@@ -183,6 +183,15 @@ class RetrievalCandidate(BaseModel):
     linked_from_secondary: bool = False
     score: float = 0.0
     score_terms: dict[str, float] = Field(default_factory=dict)
+    # ADDITIVE (retrieval pass): provider-neutral metadata the prescreen/ranking
+    # stage reads without re-querying the provider. All optional; nothing above
+    # changed. Provider-specific shapes (e.g. OpenAlex's inverted abstract) are
+    # normalized inside the provider service and never appear here.
+    external_id: str | None = None        # provider's stable work id (e.g. OpenAlex W…)
+    authors: list[str] = Field(default_factory=list)
+    publication_year: int | None = None
+    abstract: str | None = None
+    source_name: str | None = None        # journal / repository display name
 
 
 # --- comparison / verdict ----------------------------------------------------
