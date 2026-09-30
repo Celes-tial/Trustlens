@@ -14,9 +14,16 @@ Acquisition (network, SSRF-safe, via an injected Fetcher):
     from sourceroot.pipeline import acquire
     acquired = acquire(candidate, fetcher=Fetcher())      # -> AcquisitionResult (.fetch is a FetchResult)
     parsed = sourceroot.parsing.parse(acquired.fetch)     # -> ParsedDocument | ParseFailure
+
+Localization (no network, no LLM):
+
+    from sourceroot.pipeline import chunk, localize
+    passages = chunk(parsed).passages
+    result = localize(parsed, claim.target)               # -> LocalizationResult (ranked evidence, no verdict)
 """
 
 from sourceroot.pipeline.acquire import AcquisitionResult, UrlChoice, acquire, select_urls
+from sourceroot.pipeline.chunk import ChunkResult, ChunkTrace, Passage, chunk
 from sourceroot.pipeline.expand import (
     ExpansionResult,
     ExpansionTrace,
@@ -27,6 +34,7 @@ from sourceroot.pipeline.expand import (
     provenance_parent_counts,
     select_source_links,
 )
+from sourceroot.pipeline.localize import LocalizationResult, LocalizationTrace, RankedPassage, localize
 from sourceroot.pipeline.query import (
     Query,
     QueryPurpose,
@@ -56,6 +64,14 @@ from sourceroot.pipeline.sources import (
 )
 
 __all__ = [
+    "ChunkResult",
+    "ChunkTrace",
+    "Passage",
+    "chunk",
+    "LocalizationResult",
+    "LocalizationTrace",
+    "RankedPassage",
+    "localize",
     "AcquisitionResult",
     "UrlChoice",
     "acquire",
