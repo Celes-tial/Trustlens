@@ -49,10 +49,10 @@ export function ReportView({ report }: { report: Report }) {
         analysis={report.analysis}
       />
 
-      {/* 3. What SourceRoot found */}
+      {/* 3. What TrustLens found */}
       <section aria-labelledby="finding-heading">
         <h2 id="finding-heading" className="eyebrow">
-          What SourceRoot found
+          What TrustLens found
         </h2>
         <p className="mt-2 max-w-3xl text-xl leading-relaxed text-ink">{report.finding}</p>
         {!hasComparison && <p className="mt-2 max-w-3xl text-base text-ink-soft">{report.summary}</p>}
@@ -67,7 +67,7 @@ export function ReportView({ report }: { report: Report }) {
       {hasComparison && <ComparisonTable comparisons={report.comparisons} summary={report.summary} />}
 
       {/* 6. Source details — secondary. Hidden when no search ran: "no document
-          reached" would falsely imply SourceRoot looked. */}
+          reached" would falsely imply TrustLens looked. */}
       {!(notice && report.source === null) && <SourceCard source={report.source} />}
 
       {/* 7. Trail — secondary */}
@@ -76,8 +76,8 @@ export function ReportView({ report }: { report: Report }) {
       <footer className="flex flex-col items-start gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-ink-muted">
           {notice
-            ? "Connect the SourceRoot backend to run a real investigation."
-            : "SourceRoot shows how the claim compares with the evidence it could reach. It does not rule on whether the claim is true or false."}
+            ? "Connect the TrustLens backend to run a real investigation."
+            : "TrustLens shows how the claim compares with the evidence it could reach. It does not rule on whether the claim is true or false."}
         </p>
         <Link
           href="/"

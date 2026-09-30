@@ -4,7 +4,7 @@ import { EXAMPLE_CLAIMS } from "@/mocks/report";
 const STEPS = [
   { title: "You paste a claim", body: "Submit a claim from a post, article, report, or conversation." },
   {
-    title: "SourceRoot understands the claim",
+    title: "TrustLens understands the claim",
     body: "It identifies what is being asserted, separates compound claims when needed, and recognizes important details such as numbers, people, organizations, dates, and quotations.",
   },
   {
@@ -25,18 +25,18 @@ export default function HomePage() {
   return (
     <>
       <section className="mx-auto w-full max-w-3xl px-4 pb-16 pt-14 sm:px-6 sm:pt-20">
-        <p className="eyebrow text-accent">SourceRoot</p>
+        <p className="eyebrow text-accent">TrustLens</p>
         <h1 className="mt-3 font-serif text-4xl leading-[1.1] tracking-tight text-ink sm:text-5xl">
           Trace a claim back to
           <br className="hidden sm:block" /> the evidence behind it.
         </h1>
         <p className="mt-5 max-w-2xl text-xl leading-relaxed text-ink-soft">
-          Paste a claim from a post, article, report, or conversation. SourceRoot searches for the evidence
+          Paste a claim from a post, article, report, or conversation. TrustLens searches for the evidence
           behind it, traces the most likely source, and shows how the claim compares with what the recovered
           evidence actually says.
         </p>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-ink-muted">
-          When a claim contains a statistic, SourceRoot can also analyze the number, population, time period,
+          When a claim contains a statistic, TrustLens can also analyze the number, population, time period,
           location, qualifiers, and meaning.
         </p>
 
@@ -76,16 +76,16 @@ export default function HomePage() {
           </h2>
           <div className="mt-5 flex flex-col gap-4 text-lg leading-relaxed text-ink-soft">
             <p>
-              SourceRoot is an <strong className="font-semibold text-ink">evidence-tracing system for claims</strong>.
+              TrustLens is an <strong className="font-semibold text-ink">evidence-tracing system for claims</strong>.
               Instead of simply labeling a claim true or false, it investigates where the claim may have come from,
               retrieves relevant evidence, and shows how the claim compares with the recovered sources.
             </p>
             <p>
-              Different claim types can receive different analysis. When a claim contains a statistic, SourceRoot
+              Different claim types can receive different analysis. When a claim contains a statistic, TrustLens
               can additionally examine the number, population, location, time period, qualifiers, and meaning.
             </p>
             <p>
-              SourceRoot distinguishes between evidence it could recover and evidence it could not reach rather
+              TrustLens distinguishes between evidence it could recover and evidence it could not reach rather
               than treating missing evidence as proof that a claim is false.
             </p>
             <p className="text-base">
@@ -95,7 +95,7 @@ export default function HomePage() {
               reliable comparison could not be completed for any claim type.
             </p>
             <p className="text-base text-ink-muted">
-              SourceRoot is being developed as a senior capstone project. This preview runs on sample data.
+              TrustLens is being developed as a senior capstone project. This preview runs on sample data.
             </p>
           </div>
         </div>

@@ -1,7 +1,7 @@
 [project]
 name = "sourceroot"
 version = "0.1.0"
-description = "SourceRoot v1 — statistical claim provenance (backend contracts, numeric engine, extraction)"
+description = "TrustLens v1 — statistical claim provenance (backend contracts, numeric engine, extraction)"
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "pydantic>=2.11",

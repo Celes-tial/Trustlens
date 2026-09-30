@@ -13,7 +13,7 @@ export default function NotFound() {
           href="/"
           className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-accent px-6 text-lg font-semibold text-white hover:bg-accent-strong"
         >
-          Back to SourceRoot
+          Back to TrustLens
         </Link>
       </div>
     </div>

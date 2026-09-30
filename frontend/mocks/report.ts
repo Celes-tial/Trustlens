@@ -79,7 +79,7 @@ export const MOCK_REPORTS: Record<string, Report> = {
       },
     ],
     finding:
-      "SourceRoot found a 2019 study where the 70% figure appears — but it describes undergraduates checking social media after waking, not teenagers being addicted.",
+      "TrustLens found a 2019 study where the 70% figure appears — but it describes undergraduates checking social media after waking, not teenagers being addicted.",
     summary:
       "The percentage matches the source, but the claim changes who was studied and what the study measured.",
     trail: [
@@ -157,7 +157,7 @@ export const MOCK_REPORTS: Record<string, Report> = {
       },
     ],
     finding:
-      "SourceRoot found a 2021 national survey report stating that 35.2% of Canadian adults slept fewer than 7 hours per night.",
+      "TrustLens found a 2021 national survey report stating that 35.2% of Canadian adults slept fewer than 7 hours per night.",
     summary:
       "The number, the group, and what was measured all match the source. The only detail the claim leaves out is the year.",
     trail: [
@@ -196,9 +196,9 @@ export const MOCK_REPORTS: Record<string, Report> = {
     passage: null,
     comparisons: [],
     finding:
-      "SourceRoot found this figure repeated across many articles, all attributing it to \u201ca report\u201d without linking to a document it could read.",
+      "TrustLens found this figure repeated across many articles, all attributing it to \u201ca report\u201d without linking to a document it could read.",
     summary:
-      "This does not mean the claim is false. It means SourceRoot could not reach a primary document to compare it against, so no comparison is shown.",
+      "This does not mean the claim is false. It means TrustLens could not reach a primary document to compare it against, so no comparison is shown.",
     trail: [
       { kind: "claim", title: "Your claim", detail: "\u201cThe average office worker receives 121 emails per day.\u201d" },
       {
@@ -245,9 +245,9 @@ export const MOCK_REPORTS: Record<string, Report> = {
     },
     comparisons: [],
     finding:
-      "SourceRoot traced this claim to a 2015 randomized experiment that is widely cited for it. The study measured call-centre employees at one firm, not employees in general.",
+      "TrustLens traced this claim to a 2015 randomized experiment that is widely cited for it. The study measured call-centre employees at one firm, not employees in general.",
     summary:
-      "The evidence was recovered, but SourceRoot's current version has no analyzer for non-numeric findings, so it cannot automatically judge how well \u201cimproves employee productivity\u201d matches this passage. Read the passage and note the setting it describes.",
+      "The evidence was recovered, but TrustLens's current version has no analyzer for non-numeric findings, so it cannot automatically judge how well \u201cimproves employee productivity\u201d matches this passage. Read the passage and note the setting it describes.",
     trail: [
       { kind: "claim", title: "Your claim", detail: "\u201cResearchers found that remote work improves employee productivity.\u201d" },
       {
@@ -294,9 +294,9 @@ export const MOCK_REPORTS: Record<string, Report> = {
     },
     comparisons: [],
     finding:
-      "SourceRoot located a 2023 announcement in which the organization\u2019s leadership describes loneliness as a \u201cpressing health threat\u201d.",
+      "TrustLens located a 2023 announcement in which the organization\u2019s leadership describes loneliness as a \u201cpressing health threat\u201d.",
     summary:
-      "The statement was recovered, but SourceRoot\u2019s current version cannot yet automatically compare the wording of an attribution with the original. \u201cMajor public-health risk\u201d is a paraphrase; the passage above shows the words actually used.",
+      "The statement was recovered, but TrustLens\u2019s current version cannot yet automatically compare the wording of an attribution with the original. \u201cMajor public-health risk\u201d is a paraphrase; the passage above shows the words actually used.",
     trail: [
       { kind: "claim", title: "Your claim", detail: "\u201cThe WHO says loneliness is a major public-health risk.\u201d" },
       {
@@ -360,7 +360,7 @@ export function matchDemoSlug(text: string): string | null {
 export const DEMO_MODE_NOTICE = {
   title: "Demo mode — no investigation has been run",
   body:
-    "The SourceRoot investigation backend is not connected yet. Your claim has been preserved exactly as you entered it, but no evidence search, source tracing, or comparison has been performed.",
+    "The TrustLens investigation backend is not connected yet. Your claim has been preserved exactly as you entered it, but no evidence search, source tracing, or comparison has been performed.",
 };
 
 /**
@@ -382,7 +382,7 @@ export function buildGenericMockReport(record: Pick<MockInvestigationRecord, "id
     comparisons: [],
     finding: "No real investigation has been run in mock mode.",
     summary:
-      "\u201cCould not verify\u201d here means only that this frontend is running in demo mode and the SourceRoot backend has not investigated the claim. It is not a finding about the claim.",
+      "\u201cCould not verify\u201d here means only that this frontend is running in demo mode and the TrustLens backend has not investigated the claim. It is not a finding about the claim.",
     trail: [],
   };
 }

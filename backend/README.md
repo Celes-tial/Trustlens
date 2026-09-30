@@ -1,8 +1,11 @@
-# SourceRoot v1 — backend
+# TrustLens v1 — backend
 
-Frozen contracts, strict reason codes, the deterministic numeric engine, and
-structured claim extraction through a local Ollama model. No paid AI service is
-required anywhere.
+Frozen contracts, strict reason codes, the deterministic numeric engine,
+structured claim extraction through a local Ollama model, deterministic
+scholarly retrieval through OpenAlex, general web/report retrieval through a
+self-hosted SearXNG, depth-1 source expansion with provenance, and SSRF-safe
+document acquisition with PDF/HTML parsing into a structured `ParsedDocument`.
+No paid AI or search service is required anywhere.
 
 ## Runtime
 
@@ -25,17 +28,59 @@ backend/
       llm.py               # OllamaClient — the ONLY place that speaks HTTP to a model
       prompts.py           # extraction prompt templates (one place, reviewable)
       extraction.py        # extract_claim(): LLM language fields + numbers.py -> Claim | ExtractionFailure
+      search.py            # SearchProvider protocol, typed SearchError hierarchy, shared httpx GET,
+                           #   candidate kind hint (scholarly/report/article/pdf/organization_page)
+      openalex.py          # OpenAlexClient — the ONLY place that speaks HTTP to OpenAlex (+ referenced_works)
+      searxng.py           # SearXNGClient — the ONLY place that speaks HTTP to SearXNG
+      urlsafe.py           # SSRF-safe validate_url (schemes, credentials, private/loopback/link-local,
+                           #   DNS-resolved addresses) + canonical_url dedupe key; reused by the next fetcher
+      linkdiscovery.py     # bounded HTML fetch -> <a href> list ONLY (not document parsing)
+      fetch.py             # Fetcher: SSRF-validated per hop, streamed, 15 MB cap, sniffed, SHA-256 -> FetchResult
+      blobstore.py         # content-addressed data/blobs/<sha256>.<pdf|html>, atomic, idempotent
+    pipeline/
+      query.py             # build_queries (scholarly) + build_web_queries (report/PDF oriented)
+      retrieve.py          # dedupe (DOI > canonical URL > id > title) -> prescreen -> rank; run_provider
+      expand.py            # depth-1 explicit references/links -> child candidates + ProvenanceLink
+      sources.py           # retrieve_sources_with_trace: OpenAlex + web -> merge -> rank -> expand once
+      acquire.py           # select_urls (OA -> landing -> url -> DOI) + acquire(candidate) -> AcquisitionResult
+      chunk.py             # ParsedDocument -> structure-aware Passage[] (paragraph / table row / caption)
+      localize.py          # numeric-first filter + deterministic context scoring -> LocalizationResult
+    localization/
+      terms.py             # ClaimTarget -> lexical terms (reuses retrieval content_terms; no synonyms)
+      scoring.py           # numbers.match_numbers + inspectable context components + MIN_CONTEXT_SCORE
+    parsing/
+      models.py            # ParsedDocument / ParsedBlock / ParsedTable / ParseFailure (internal, not contracts)
+      pdf.py               # PyMuPDF text: pages, headings, captions, hyphen rejoin, scanned/corrupt detection
+      tables.py            # table rows: pdfplumber if importable, else PyMuPDF find_tables; ruled-page prefilter
+      html.py              # readability-lxml main content + BeautifulSoup structure, noise removal
+      subprocess_runner.py # bounded child process (timeout, exit code, JSON result); `python -m` entry point
   tests/
     test_contracts.py, test_numbers.py, test_config.py, test_llm.py, test_extraction.py
     test_ground_truth.py   # eval labels are verbatim + consistent with numbers.py
-    fakes.py               # FakeTransport: offline Ollama double
+    retrieval/             # offline: test_query, test_web_query, test_openalex, test_searxng, test_urlsafe,
+                           #   test_linkdiscovery, test_retrieve, test_expand, test_sources
+    acquisition/           # offline: test_fetch (fake transport), test_acquire, test_blob_store
+    parser/                # offline: test_pdf, test_tables, test_html, test_corrupt (+ subprocess isolation)
+    localization/          # offline: test_chunk, test_numeric_filter, test_scoring, test_localize, test_eval
+    fixtures/documents/    # 3 synthetic PDFs, 2 HTML pages, 1 truncated PDF (+ make_fixtures.py, README)
+    fixtures/localization/ # frozen eval_set.json (labels written before weight tuning)
+    fakes.py               # Fake transports/providers for Ollama, OpenAlex, SearXNG, references, page fetch, streams
     adversarial_inputs.py  # ~40 curated adversarial cases
     conftest.py            # frozen acceptance constants (5/5, leases, p95)
-    live/test_live_ollama.py   # opt-in: marker `live_llm`
+    live/test_live_ollama.py    # opt-in: marker `live_llm`
+    live/test_live_openalex.py  # opt-in: marker `live_retrieval`
+    live/test_live_web.py       # opt-in: marker `live_web_retrieval` (needs a SearXNG with JSON enabled)
+    live/test_live_fetch.py     # opt-in: marker `live_fetch` (downloads two stable public documents)
+    live/test_live_localization.py  # opt-in: marker `live_localization` (uses an already-acquired FAO blob)
   eval/
     data/feasibility_claims.json   # verbatim copy of the frozen 20 claims
     extraction_ground_truth.json   # expected extraction fields (labeled before any run)
     extract_eval.py                # 20 claims x 3 runs per model -> eval/runs/<stamp>_*.json
+    retrieve_smoke.py              # dev inspection: target -> queries -> OpenAlex (+SearXNG) -> ranked + provenance
+    acquire_smoke.py               # dev inspection: ranked candidate (or --url) -> acquire -> parse -> report
+    localization_eval.py           # frozen eval set -> Top-1 / Top-5 / no-evidence precision
+    localize_smoke.py              # blob or fixture -> chunk -> localize -> ranked evidence (no verdict)
+  data/blobs/                      # runtime, git-ignored: <sha256>.pdf / <sha256>.html
 ```
 
 ## Extraction architecture (do not invert this)
@@ -53,14 +98,204 @@ Max 2 model calls (1 attempt + 1 structured repair). Infrastructure problems
 they are not extraction failures. The LLM never sees retrieved documents and
 never judges truth.
 
+## Scholarly retrieval architecture (retrieval only — stops at ranked candidates)
+
+```
+ClaimTarget ─► pipeline.build_queries        3-5 deterministic queries; number variants
+                                             re-spell only what numbers.py normalized
+            ─► SearchProvider.search(q)      injected; OpenAlexClient in v1
+            ─► pipeline.dedupe_candidates    DOI > provider id > normalized title (merge, don't drop)
+            ─► pipeline.prescreen            title+abstract only; numbers.match_numbers for the statistic
+            ─► pipeline.rank_candidates      score desc, provider rank, canonical key
+            ─► list[RetrievalCandidate] + RetrievalTrace
+```
+
+Scoring is a documented weighted sum (`pipeline/retrieve.py`): numeric match 3.0
+**only when the candidate shows claim context** (≥ half the phenomenon terms, or ≥ half
+the claim terms in the title, or a phenomenon term plus a population term); a number
+with no such context is `numeric_coincidental` 0.75. Number-in-title +0.5, phenomenon
+overlap 2.0, population overlap 1.0, title overlap 1.0, open access 0.25. Components are
+kept on `RetrievalCandidate.score_terms`.
+No LLM, reranker, embeddings, fetching, or citation following in this layer.
+Provider failures raise typed `SearchError`s; a per-query failure is recorded in
+the trace and the run continues, but if every query fails the error is re-raised
+(an outage is never reported as `retrieval_no_candidates`).
+
+`RetrievalCandidate` gained additive optional fields (`external_id`, `authors`,
+`publication_year`, `abstract`, `source_name`) so prescreen never re-queries a
+provider. No existing contract field changed.
+
+OpenAlex needs no API key. `OPENALEX_MAILTO` opts into the polite pool;
+`OPENALEX_API_KEY` is optional. See `.env.example`.
+
+## Combined source retrieval + depth-1 provenance (stops at source discovery)
+
+Important claims often originate outside academic indexes (FAO/WHO/Verizon-style
+reports, government PDFs, press releases). `pipeline/sources.py` adds a general
+web path and one explicit hop of source expansion:
+
+```
+ClaimTarget ─► build_queries (OpenAlex)  +  build_web_queries (SearXNG: "<n>" topic /
+                                              <n variant> topic report / topic <n> filetype:pdf / …)
+            ─► run_provider x2             either provider may fail; the other still counts
+            ─► dedupe_with_index           DOI > canonical URL > provider id > normalized title
+                                           (short/generic titles never merge; different DOIs never merge)
+            ─► prescreen + rank            + small hints: direct_pdf, report_signal, organization_signal,
+                                             scholarly_metadata, linked_from_parent (all < phenomenon 2.0)
+            ─► expand_candidates           top N parents, ONCE:
+                 scholarly parent ─ OpenAlex referenced_works ──► child  (relation: references)
+                 web parent       ─ bounded HTML <a href> fetch ─► child  (direct_pdf | cites | source_link | links_to)
+            ─► re-dedupe children into the pool, re-point provenance at survivors
+            ─► provenance_support           0.5 per ADDITIONAL distinct parent referencing the same child, cap 1.0
+            ─► FINAL rank ─► list[RetrievalCandidate] + list[ProvenanceLink] + SourceRetrievalTrace
+```
+
+Rules that matter:
+
+* **Depth is exactly 1.** Children are never inspected; `SOURCE_EXPANSION_MAX_DEPTH` accepts only 0 or 1.
+* **Provenance needs evidence.** A `ProvenanceLink` (parent, child, relation, discovered_via, evidence)
+  is created only from a structured reference or an actual hyperlink — never because two documents
+  mention the same number. Nothing is labelled "original source"; that needs the document opened.
+* **Candidate kind is a hint.** `classify_candidate()` (scholarly/report/article/pdf/organization_page)
+  and the `.gov/.org/PDF` score hints improve discovery ranking; they do not establish provenance.
+* **Link discovery ≠ document acquisition.** `services/linkdiscovery.py` fetches at most
+  `LINK_DISCOVERY_MAX_BYTES` of HTML, follows ≤3 redirects (each re-validated), extracts `<a href>`,
+  and stops. No article body, no PDF parsing, no passages.
+* **URL safety is one reusable function.** `services/urlsafe.validate_url` rejects non-http(s), credential
+  URLs, localhost/.local/.internal, loopback, RFC1918, link-local, and hostnames that *resolve* to any of
+  those. Search results with unsafe URLs are dropped and listed in the trace as `blocked_urls`.
+* **Provider failure is partial by default.** OpenAlex up + SearXNG down returns scholarly candidates
+  with `trace.web.failed` set; only when every configured provider fails is the `SearchError` raised.
+* **No LLM, reranker, or embeddings** anywhere in ranking.
+
+SearXNG is self-hosted (`SEARXNG_BASE_URL`) with JSON output enabled
+(`settings.yml -> search.formats: [html, json]`); `WEB_SEARCH_PROVIDER=none` disables the web path.
+Nothing outside `services/searxng.py` sees SearXNG's JSON.
+
+## Document acquisition + parsing (stops at ParsedDocument)
+
+```
+RetrievalCandidate -> select_urls -> Fetcher.fetch (per URL) -> FetchResult -> parse -> ParsedDocument | ParseFailure
+```
+
+Acquisition (`pipeline/acquire.py`, `services/fetch.py`) answers "can I safely obtain these bytes and what
+are they?"; parsing (`parsing/`) answers "what readable content is inside?". Parsers never touch the network
+and never decide URL safety.
+
+* **URL preference is deterministic and never invented:** `oa_url` -> `landing_url` -> `url` -> `https://doi.org/<doi>`,
+  each only if the field exists, deduplicated by canonical form. Every attempt is kept in
+  `AcquisitionResult.attempts` with its reason code; a DOI is a resolver, not a document — whatever comes back
+  (landing page, paywall, PDF) is what gets recorded.
+* **SSRF safety reuses `services/urlsafe.validate_url`** (DNS-resolved) on the initial URL **and on every redirect
+  target before it is followed**. `FETCH_MAX_REDIRECTS=4`; exceeding it is `source_fetch_failed:redirect_limit`.
+* **Bounded, streamed download:** `MAX_DOCUMENT_BYTES=15728640`. An oversized `Content-Length` is rejected before
+  any body is read; the stream is counted as it arrives and aborted the moment it exceeds the cap (Content-Length is
+  never trusted). Connect/read timeouts, `SourceRoot/0.1 academic-capstone` user agent, no cookies, no env proxies.
+* **Type is sniffed, not assumed:** `%PDF-` magic and HTML markers win over both extension and `Content-Type`;
+  `report.pdf` that returns an HTML error page is stored as `.html`; `download?id=1` that returns a PDF is `.pdf`.
+  Images/archives/executables/other are `source_fetch_failed:bad_mime` and are not stored.
+* **Content-addressed storage:** bytes are hashed while streaming and written atomically to
+  `data/blobs/<sha256>.<pdf|html>`; identical bytes from different URLs share one blob (`blob_reused=True`).
+* **Failures are typed** with the frozen registry: `source_fetch_failed:{ssrf_blocked,timeout,too_large,bad_mime,
+  http_error,redirect_limit}`; connection failures map to `http_error` with the specific cause in `FetchResult.error`.
+
+Parsing:
+
+* **PDF:** PyMuPDF sorted text blocks per page -> paragraphs, headings (font size / bold heuristics), captions,
+  end-of-line hyphenation rejoined, bare page-number footers dropped. Encrypted, signature-less, or MuPDF-repaired
+  files with no usable text are `source_parse_failed:corrupt`; `< 200 chars/page` on average is
+  `source_parse_failed:scanned_no_text` (no OCR in v1). A page that fails to extract is a warning, not a failure.
+* **Tables:** `pdfplumber` when importable, otherwise PyMuPDF `find_tables()` (a port of pdfplumber's algorithm).
+  Only pages with ≥3 horizontal ruling lines are scanned (cheap vector pre-filter; 226-page report: 22 s -> 1 s).
+  Rows are kept as `ParsedTable.rows` with page, caption and section; text inside a detected table region is not
+  duplicated as prose. "No tables" is a warning, never a failure.
+* **HTML:** readability-lxml main content + BeautifulSoup structure (title, headings, paragraphs, list items,
+  tables, captions). Scripts, styles, nav/header/footer/aside/forms and cookie/ad/share/related containers are
+  removed; link-only list items and bare anchors are never body evidence. If readability keeps < 50 % of the
+  noise-stripped body text (long multi-section documents), the full body is used instead. JS-only apps and
+  publisher redirect stubs are `source_parse_failed:scanned_no_text` with `javascript_required` / `redirect_shell`
+  detail — never silently empty. No browser, no JavaScript execution.
+* **Isolation:** `parse()` runs the parser in a child process (`PARSE_TIMEOUT_S=60`, `PARSE_IN_SUBPROCESS=true`);
+  timeouts, crashes and unreadable output become `ParseFailure`s, never raw tracebacks.
+
+`ParsedDocument` carries `sha256`, `source_url`/`final_url`, `title`, `page_count`, ordered `blocks`
+(kind/page/section), `tables` (page/rows/caption/section), `warnings`, `parser`, `parse_ms`, `char_count` — enough
+for the next stage to tie passages back to page / section / table / row. `contracts.py` is unchanged.
+
+Note for 32-bit Windows Python: `pdfplumber` depends on `cryptography`, which has no 32-bit wheel; the table backend
+then falls back to PyMuPDF automatically (same tests pass against either).
+
+## Evidence localization (stops at ranked passages)
+
+```
+ParsedDocument -> chunk() -> Passage[] -> extract_numeric_facts()
+               -> numbers.match_numbers(target, fact)
+               -> score_context (lexical + proximity + section/header)
+               -> LocalizationResult (top-k, threshold, trace)
+```
+
+Chunking follows parser structure, not a blind 512-token window:
+
+* **paragraph / list item** — one passage; very short adjacent blocks in the same section merge; very long
+  blocks split at sentence boundaries (no overlap). The enclosing heading is `context`, never quoted.
+* **heading** — becomes a passage only if it itself states a statistic.
+* **caption** — one passage (and context for tables on that page).
+* **table row** — one passage per data row. Quoted text is `Header: cell | Header: cell` so `numbers.py` can
+  read `14.5%`; `row_cells` + `column_headers` are kept separately so a later UI can show the original row.
+  Running headers/footers that repeat ≥3 times are dropped; a genuinely repeated statistic in two places is two passages.
+
+Numeric filter (the only equivalence engine is `numbers.py`):
+
+* every passage already carries `numeric_facts` from `extract_numeric_facts`
+* `match_numbers(target.number, fact.number, direction=target.direction)` groups hits as
+  **strong** (`exact` / `rounded` / `within_tolerance`) or **compatible** (`range_match` / `transformed` /
+  `comparator_satisfied`)
+* a passage with no compatible number cannot outrank a numeric candidate
+* fallback (topic-only passages) runs **only** when the numeric filter found nothing, is capped, and can
+  never pass the evidence threshold
+
+Context scoring (inspectable components; no LLM, no synonyms — `human-caused` does not match `anthropogenic`):
+
+| component | weight | meaning |
+|---|---|---|
+| `numeric_match` | 4.0 / 3.5 / 3.0 | strong exact/rounded, within_tolerance, or compatible kind |
+| `phenomenon_overlap` | 3.0 × fraction | phenomenon terms in the **quoted** text |
+| `population_overlap` | 1.5 × fraction | population terms in the quoted text |
+| `context_overlap` | 2.0 × fraction | topic terms in section / caption / column headers (not the quote) |
+| `qualifier` / `geography` / `time_period` | 0.5 × fraction each | extra ClaimTarget fields, when present |
+| `term_proximity` | 1.0 × fraction | topic terms within 300 characters of the matched number |
+
+**Evidence threshold:** a compatible number **and** `context_score >= 1.5` (`MIN_CONTEXT_SCORE`).
+Reachable by half the phenomenon terms in the text, or a heading carrying most of the topic, or one
+phenomenon term plus one population term with the number nearby. **Not** reachable by a number alone,
+or by a single shared word next to the number. Rank-1 is therefore not automatically evidence:
+`"Feed contained 14.5 percent CP"` for a livestock-GHG claim is `no_relevant_passage`.
+
+Top-5 ranked candidates are returned. No verdict (`figure_confirmed` / `figure_mismatch`) is produced here.
+
+Frozen development set: `tests/fixtures/localization/eval_set.json` (labels written before weights were chosen).
+`eval/localization_eval.py` reports Top-1 / Top-5 / no-evidence precision.
+
 ## Setup & run (uv)
 
 ```bash
 uv python install 3.14
 uv python pin 3.14
 uv sync
-uv run pytest -v              # offline suite; live tests deselected
-uv run pytest -m live_llm -v  # opt-in, needs `ollama serve` + pulled model
+uv run pytest -v                    # offline suite; live tests deselected
+uv run pytest -m live_llm -v        # opt-in, needs `ollama serve` + pulled model
+uv run pytest -m live_retrieval -v  # opt-in, needs internet (real OpenAlex)
+uv run pytest -m live_web_retrieval -v   # opt-in, needs a reachable SearXNG (skips with INFRASTRUCTURE otherwise)
+uv run python eval/retrieve_smoke.py --claim livestock   # OpenAlex + SearXNG + depth-1 provenance
+uv run python eval/retrieve_smoke.py --claim dbir --scholarly-only
+uv run pytest -m live_fetch -v      # opt-in, downloads two stable public documents
+uv run pytest -m live_localization -v  # opt-in, FAO blob already in data/blobs/ (no download)
+uv run python eval/acquire_smoke.py --claim livestock --pick "global assessment of emissions"
+uv run python eval/localization_eval.py
+uv run python eval/localize_smoke.py --fixture report_with_tables.pdf --number 14.5% --phenomenon "share of anthropogenic emissions" --population adults
+uv run python eval/localize_smoke.py --blob data/blobs/<sha>.pdf --claim livestock --grep "14.5"
 ```
+
+On Windows consoles set `PYTHONUTF8=1` before running the smoke script (titles contain non-cp1252 characters).
 
 Model selection experiment: see `eval/README.md`.

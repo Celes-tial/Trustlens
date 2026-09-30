@@ -22,6 +22,9 @@ node_modules/
 .DS_Store
 Thumbs.db
 
+# Local archives / snapshots (never commit; they bundle node_modules, caches, blobs)
+*.zip
+
 # Do NOT ignore (kept intentionally for clarity):
 #   .env.example
 #   tests/

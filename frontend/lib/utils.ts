@@ -17,7 +17,7 @@ export const TONE_CLASSES: Record<Tone, string> = {
 export const VERDICT_META: Record<Verdict, { label: string; description: string; tone: Tone }> = {
   figure_confirmed: {
     label: "Figure confirmed",
-    description: "The figure and its meaning line up with the source SourceRoot found.",
+    description: "The figure and its meaning line up with the source TrustLens found.",
     tone: "confirm",
   },
   figure_mismatch: {
@@ -29,7 +29,7 @@ export const VERDICT_META: Record<Verdict, { label: string; description: string;
   could_not_verify: {
     label: "Could not verify",
     description:
-      "SourceRoot could not complete a reliable comparison between this claim and the evidence it reached. This does not mean the claim is false.",
+      "TrustLens could not complete a reliable comparison between this claim and the evidence it reached. This does not mean the claim is false.",
     tone: "neutral",
   },
 };
@@ -41,7 +41,7 @@ export const STATUS_META: Record<ComparisonStatus, { label: string; tone: Tone }
 };
 
 /**
- * How each claim type is presented, and what SourceRoot can do with it today.
+ * How each claim type is presented, and what TrustLens can do with it today.
  * Only "statistical" has a specialized analyzer; everything else runs the
  * foundation path (decompose → search → trace → show evidence).
  */
@@ -75,10 +75,10 @@ export const CLAIM_TYPE_META: Record<ClaimType, { label: string; capability: str
 export const ERROR_COPY: Record<InvestigationErrorKind, { title: string; hint: string }> = {
   not_checkable: {
     title: "We couldn't identify a clear checkable claim.",
-    hint: "Try stating one specific factual assertion that SourceRoot can search for.",
+    hint: "Try stating one specific factual assertion that TrustLens can search for.",
   },
   server_unavailable: {
-    title: "SourceRoot isn't reachable right now.",
+    title: "TrustLens isn't reachable right now.",
     hint: "Please try again in a moment.",
   },
   unknown: {

@@ -1,13 +1,13 @@
-# SourceRoot — frontend
+# TrustLens — frontend
 
-The interface for SourceRoot, an **evidence-tracing system for claims**.
+The interface for TrustLens, an **evidence-tracing system for claims**.
 
 ```
-SOURCEROOT FOUNDATION  = claim tracing + evidence retrieval   (any checkable claim)
+TRUSTLENS FOUNDATION   = claim tracing + evidence retrieval   (any checkable claim)
 STATISTICAL ANALYSIS   = one specialized analyzer that understands numbers and context
 ```
 
-SourceRoot **accepts traceable/checkable claims generally** — a claim does not
+TrustLens **accepts traceable/checkable claims generally** — a claim does not
 need to contain a number. Every claim goes through the same foundation pipeline
 (understand → identify what can be checked → search → trace source → read →
 compare → report). When the claim contains a statistic, the **statistical
@@ -17,11 +17,11 @@ That analyzer is currently the deepest specialized capability; it is a module,
 not the foundation of the application.
 
 A user pastes a claim; the UI shows investigation progress and then a report:
-outcome, the claim as SourceRoot understood it, the exact evidence passage, a
+outcome, the claim as TrustLens understood it, the exact evidence passage, a
 side-by-side comparison (when an analyzer produced one), source details, and the
 trail from claim to document.
 
-SourceRoot is not a general fact checker and never says "true" or "false". The
+TrustLens is not a general fact checker and never says "true" or "false". The
 only outcomes are `figure_confirmed`, `figure_mismatch` (statistical analyzer
 only) and `could_not_verify` (any claim type: a reliable comparison could not be
 completed — never "the claim is false").
@@ -177,7 +177,7 @@ never change. Outcome values are the backend's exact three: `figure_confirmed`,
 ```ts
 Report {
   claimText: string;               // EXACT user input — "Your claim" renders this and nothing else
-  extractedClaim?: string | null;  // optional interpretation — "SourceRoot understood this as"
+  extractedClaim?: string | null;  // optional interpretation — "TrustLens understood this as"
   claimType: "statistical" | "factual" | "quotation" | "attribution" | "event" | "unknown";
   verdict:   "figure_confirmed" | "figure_mismatch" | "could_not_verify";
   analysis:  { type: "statistical"; target: StatisticalTarget }

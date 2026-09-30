@@ -26,11 +26,11 @@ describe("home page", () => {
     render(<HomePage />);
     // Heading, subheading, and input hint describe claims — not numbers.
     expect(screen.getByRole("heading", { level: 1 })).not.toHaveTextContent(/statistic|number|figure/i);
-    const hint = screen.getByText(/paste a claim you want sourceroot to trace/i);
+    const hint = screen.getByText(/paste a claim you want trustlens to trace/i);
     expect(hint).not.toHaveTextContent(/statistic|number/i);
     expect(screen.queryByText(/claim containing a statistic/i)).toBeNull();
     // Statistics are described as an additional capability ("can also"), not a gate.
-    expect(screen.getByText(/when a claim contains a statistic, sourceroot can also/i)).toBeInTheDocument();
+    expect(screen.getByText(/when a claim contains a statistic, trustlens can also/i)).toBeInTheDocument();
     // Examples are mixed: at least one example has no digits.
     const examples = screen.getAllByRole("button").filter((b) => b.textContent && !/investigate/i.test(b.textContent));
     expect(examples.some((b) => !/\d/.test(b.textContent ?? ""))).toBe(true);

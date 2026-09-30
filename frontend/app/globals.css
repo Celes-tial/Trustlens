@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
-  SourceRoot design tokens (Tailwind v4 CSS-first config).
+  TrustLens design tokens (Tailwind v4 CSS-first config).
   Restrained editorial palette: warm paper, dark ink, ONE accent (deep blue),
   and three semantic tones for verdicts/statuses that never rely on color alone.
   All text tones are >= 4.5:1 on white.

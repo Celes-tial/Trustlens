@@ -10,9 +10,17 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const serif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif-display", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "SourceRoot — Trace a claim back to the evidence behind it", template: "%s · SourceRoot" },
+  title: { default: "TrustLens — Trace Claims to Their Evidence", template: "%s · TrustLens" },
   description:
-    "SourceRoot is an evidence-tracing system for claims. It searches for the evidence behind a claim, traces the most likely source, and shows how the claim compares with what the recovered evidence actually says.",
+    "TrustLens helps users trace statistical claims to likely source documents, inspect the exact evidence, and see what changed between the claim and source.",
+  applicationName: "TrustLens",
+  openGraph: {
+    title: "TrustLens — Trace Claims to Their Evidence",
+    description:
+      "TrustLens helps users trace statistical claims to likely source documents, inspect the exact evidence, and see what changed between the claim and source.",
+    siteName: "TrustLens",
+    type: "website",
+  },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };

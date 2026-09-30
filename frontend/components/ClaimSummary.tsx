@@ -13,7 +13,7 @@ interface ClaimSummaryProps {
 /**
  * Two distinct pieces of information, never substituted for one another:
  *   1. "Your claim"                  → report.claimText, verbatim
- *   2. "SourceRoot understood this as" → extractedClaim + analyzer decomposition (if any)
+ *   2. "TrustLens understood this as" → extractedClaim + analyzer decomposition (if any)
  *
  * Deliberately NOT a card: the evidence and comparison below carry the weight.
  */
@@ -43,7 +43,7 @@ export function ClaimSummary({ claimText, extractedClaim, claimType, analysis }:
       {hasInterpretation && (
         <div className="mt-5" data-testid="understood-as">
           <h3 className="text-sm font-semibold uppercase tracking-[0.08em] text-ink-muted">
-            SourceRoot understood this as
+            TrustLens understood this as
           </h3>
           {extractedClaim && <p className="mt-1.5 text-lg leading-snug text-ink">{extractedClaim}</p>}
           <div className="mt-2">

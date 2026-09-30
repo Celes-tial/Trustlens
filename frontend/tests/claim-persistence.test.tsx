@@ -150,7 +150,7 @@ describe("Test 4 — original vs. extracted claim", () => {
     expect(original).not.toHaveTextContent(fixture.extractedClaim!);
 
     const understood = screen.getByTestId("understood-as");
-    expect(within(understood).getByRole("heading", { level: 3 })).toHaveTextContent(/sourceroot understood this as/i);
+    expect(within(understood).getByRole("heading", { level: 3 })).toHaveTextContent(/trustlens understood this as/i);
     expect(understood).toHaveTextContent(fixture.extractedClaim!);
     expect(within(understood).getByText("Statistic:")).toBeInTheDocument();
     expect(within(understood).getByText("70%")).toBeInTheDocument();

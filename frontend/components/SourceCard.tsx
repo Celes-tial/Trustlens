@@ -7,7 +7,7 @@ interface SourceCardProps {
 }
 
 /**
- * "Likely primary source" — deliberately not "original source". SourceRoot can
+ * "Likely primary source" — deliberately not "original source". TrustLens can
  * show the furthest-upstream document it reached, not prove absolute originality.
  * Secondary surface: compact metadata, no shadow.
  */
@@ -20,7 +20,7 @@ export function SourceCard({ source }: SourceCardProps) {
         </h2>
         <p className="mt-1.5 text-lg font-semibold text-ink">No primary document reached</p>
         <p className="mt-1 text-base text-ink-soft">
-          SourceRoot could not locate an open, readable document behind this figure.
+          TrustLens could not locate an open, readable document behind this figure.
         </p>
       </section>
     );

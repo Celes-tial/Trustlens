@@ -1,12 +1,12 @@
 /**
- * UI-facing data contracts for SourceRoot.
+ * UI-facing data contracts for TrustLens.
  *
  * These describe what the interface needs to render, not the backend's internal
  * models. The FastAPI layer is expected to serialize exactly these shapes; if it
  * cannot, adapt in lib/api.ts — never in components.
  *
  * Architecture in one line:
- *   SourceRoot FOUNDATION = claim tracing + evidence retrieval (any claim type)
+ *   TrustLens FOUNDATION = claim tracing + evidence retrieval (any claim type)
  *   STATISTICAL ANALYSIS  = one specialized analyzer that understands numbers and context
  */
 
@@ -20,7 +20,7 @@ export type ClaimType = "statistical" | "factual" | "quotation" | "attribution" 
 /**
  * The headline outcome of a report. Exactly three values.
  *  - figure_confirmed / figure_mismatch are produced ONLY by the statistical analyzer.
- *  - could_not_verify applies to any claim type: SourceRoot could not complete a
+ *  - could_not_verify applies to any claim type: TrustLens could not complete a
  *    reliable comparison. It is never a statement that the claim is false.
  */
 export type Verdict = "figure_confirmed" | "figure_mismatch" | "could_not_verify";
@@ -51,13 +51,13 @@ export interface StatisticalAnalysis {
 
 /**
  * The foundation path, used for every claim type that has no specialized
- * analyzer yet (factual, quotation, attribution, event, unknown). SourceRoot
+ * analyzer yet (factual, quotation, attribution, event, unknown). TrustLens
  * still decomposes the claim, retrieves evidence, and traces the source — it
  * just does not produce an automated dimension-by-dimension comparison.
  */
 export interface GeneralEvidenceAnalysis {
   type: "general";
-  /** The single assertion SourceRoot treated as checkable, in its own words. */
+  /** The single assertion TrustLens treated as checkable, in its own words. */
   assertion: string;
   /** Details recognized in the claim: people, organizations, dates, quoted phrases… */
   details: Array<{ label: string; value: string }>;
@@ -120,7 +120,7 @@ export interface Report {
    */
   claimText: string;
   /**
-   * Optional one-line structured interpretation ("SourceRoot understood this as").
+   * Optional one-line structured interpretation ("TrustLens understood this as").
    * Always shown separately from claimText; never substituted for it.
    */
   extractedClaim?: string | null;
@@ -129,14 +129,14 @@ export interface Report {
   /**
    * Present when NO real investigation produced this report (mock/demo mode).
    * The UI shows it prominently so "could not verify" is never read as
-   * "SourceRoot searched and failed".
+   * "TrustLens searched and failed".
    */
   notice?: { title: string; body: string } | null;
   source: SourceInfo | null;
   passage: EvidencePassage | null;
   /** Dimension rows. Empty when no analyzer produced a comparison. */
   comparisons: ComparisonItem[];
-  /** One or two sentences: what SourceRoot found. */
+  /** One or two sentences: what TrustLens found. */
   finding: string;
   /** Plain-English explanation of why this outcome was produced (template logic, not an LLM). */
   summary: string;

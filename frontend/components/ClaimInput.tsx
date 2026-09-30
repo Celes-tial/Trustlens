@@ -53,7 +53,7 @@ export function ClaimInput({
 
   const errorCopy =
     error === "empty"
-      ? { title: "Paste a claim first.", hint: "Add the statement you want SourceRoot to investigate." }
+      ? { title: "Paste a claim first.", hint: "Add the statement you want TrustLens to investigate." }
       : error
         ? ERROR_COPY[error]
         : null;
@@ -101,7 +101,7 @@ export function ClaimInput({
         />
         <div className="flex flex-col gap-3 border-t border-line bg-paper/60 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <p id={hintId} className="min-w-0 text-sm text-ink-muted sm:text-base">
-            Paste a claim you want SourceRoot to trace.{" "}
+            Paste a claim you want TrustLens to trace.{" "}
             <span className="hidden md:inline">Ctrl + Enter to investigate.</span>
           </p>
           <button
