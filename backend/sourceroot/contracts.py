@@ -47,7 +47,7 @@ DocVersion = Literal["published", "accepted", "submitted", "unknown"]
 # A Document starts life "not_fetched": we have a candidate reference but have not
 # yet retrieved bytes. Never default to "ok" before a successful fetch.
 FetchStatus = Literal["not_fetched", "ok", "not_oa", "fetch_failed", "parse_failed"]
-Provider = Literal["openalex", "semantic_scholar", "web_search", "link_follow"]
+Provider = Literal["openalex", "semantic_scholar", "web_search", "link_follow", "crossref"]
 LocationKind = Literal["paragraph", "table_row", "caption", "abstract"]
 Outcome = Literal["figure_confirmed", "figure_mismatch", "could_not_verify"]
 JobStatus = Literal["queued", "running", "succeeded", "failed", "timed_out"]
@@ -183,6 +183,20 @@ class RetrievalCandidate(BaseModel):
     linked_from_secondary: bool = False
     score: float = 0.0
     score_terms: dict[str, float] = Field(default_factory=dict)
+    # ADDITIVE (retrieval pass): provider-neutral metadata the prescreen/ranking
+    # stage reads without re-querying the provider. All optional; nothing above
+    # changed. Provider-specific shapes (e.g. OpenAlex's inverted abstract) are
+    # normalized inside the provider service and never appear here.
+    external_id: str | None = None        # provider's stable work id (e.g. OpenAlex W…)
+    authors: list[str] = Field(default_factory=list)
+    publication_year: int | None = None
+    abstract: str | None = None
+    source_name: str | None = None        # journal / repository display name
+    # ADDITIVE (Crossref): indexes that returned this candidate. A single-provider
+    # hit lists only itself. Dedupe unions the list so the same DOI is one source
+    # and still records every index that found it. Ranking does not read this.
+    found_by: list[str] = Field(default_factory=list)
+    reference_count: int | None = None    # cited-reference count when the provider sent one
 
 
 # --- comparison / verdict ----------------------------------------------------

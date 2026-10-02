@@ -1,0 +1,143 @@
+{
+  "_readme": [
+    "Frozen development set for evidence localization. Labels were written BEFORE the scoring",
+    "weights were tuned and must not be edited to match ranking output.",
+    "document: either {\"fixture\": \"<file in tests/fixtures/documents>\"} or an inline synthetic",
+    "document with blocks [kind, text] (a heading sets the section for following blocks) and",
+    "optional tables. expected: null for negative cases (no passage may be accepted as evidence),",
+    "otherwise {\"contains\": <substring of the correct passage text>, \"accept\": [alternates],",
+    "\"passage_type\": <optional>}."
+  ],
+  "cases": [
+    {
+      "id": "A_prose_exact_livestock",
+      "category": "exact_prose",
+      "target": {"number": "14.5%", "phenomenon": "livestock greenhouse gas emissions", "population": "human-caused emissions"},
+      "document": {"blocks": [
+        ["heading", "Introduction"],
+        ["paragraph", "Agriculture is a major land user and employs over 1.3 billion people worldwide."],
+        ["heading", "Greenhouse gas emissions"],
+        ["paragraph", "Livestock supply chains account for 14.5 percent of all human-caused greenhouse gas emissions, according to the assessment."],
+        ["paragraph", "Feed production and processing account for 45 percent of sector emissions."]
+      ]},
+      "expected": {"contains": "Livestock supply chains account for 14.5 percent"}
+    },
+    {
+      "id": "B_wrong_context_crude_protein",
+      "category": "wrong_context_same_number",
+      "target": {"number": "14.5%", "phenomenon": "livestock greenhouse gas emissions", "population": "human-caused emissions"},
+      "document": {"blocks": [
+        ["heading", "Feed composition"],
+        ["paragraph", "Diets were formulated to contain 14.5 percent CP and 2.6 Mcal ME per kg of dry matter."],
+        ["heading", "Production systems"],
+        ["paragraph", "Livestock production systems vary widely across regions and management intensities."]
+      ]},
+      "expected": null
+    },
+    {
+      "id": "C_multiple_same_number",
+      "category": "repeated_same_number",
+      "target": {"number": "14.5%", "phenomenon": "livestock greenhouse gas emissions", "population": "human-caused emissions"},
+      "document": {"blocks": [
+        ["paragraph", "Feed contained 14.5 percent crude protein on a dry-matter basis."],
+        ["paragraph", "The national herd grew to 14.5 million head in 2019."],
+        ["paragraph", "Livestock accounts for 14.5% of greenhouse gas emissions from human activities."],
+        ["paragraph", "Milk yield increased by 14.5 percent over the decade."]
+      ]},
+      "expected": {"contains": "Livestock accounts for 14.5% of greenhouse gas emissions"}
+    },
+    {
+      "id": "D_table_only_report_pdf",
+      "category": "table",
+      "target": {"number": "14.5%", "phenomenon": "share of anthropogenic emissions", "population": "adults"},
+      "document": {"fixture": "report_with_tables.pdf"},
+      "expected": {"contains": "Adults", "passage_type": "table_row"}
+    },
+    {
+      "id": "E_range_30_40",
+      "category": "transformed",
+      "target": {"number": "35%", "phenomenon": "response rate", "population": "surveyed clinics"},
+      "document": {"blocks": [
+        ["paragraph", "Response rates across the surveyed clinics ranged from 30–40%."],
+        ["paragraph", "The mean age of respondents was 35 years."]
+      ]},
+      "expected": {"contains": "ranged from 30–40%"}
+    },
+    {
+      "id": "F_fraction_one_in_five",
+      "category": "transformed",
+      "target": {"number": "20%", "phenomenon": "reported persistent symptoms", "population": "participants"},
+      "document": {"blocks": [
+        ["paragraph", "Enrollment took 20 weeks across all sites."],
+        ["paragraph", "One in five participants reported persistent symptoms at follow-up."]
+      ]},
+      "expected": {"contains": "One in five participants"}
+    },
+    {
+      "id": "G_hazard_ratio_transform",
+      "category": "transformed",
+      "target": {"number": "70%", "direction": "decrease", "phenomenon": "reduction in mortality risk", "population": "treated patients"},
+      "document": {"blocks": [
+        ["paragraph", "Adherence was 70% at one year."],
+        ["paragraph", "Treatment reduced mortality risk among treated patients (HR 0.30, 95% CI 0.21–0.43)."]
+      ]},
+      "expected": {"contains": "HR 0.30"}
+    },
+    {
+      "id": "H_no_number_relevant_topic",
+      "category": "no_valid_evidence",
+      "target": {"number": "14.5%", "phenomenon": "livestock greenhouse gas emissions", "population": "human-caused emissions"},
+      "document": {"blocks": [
+        ["paragraph", "Livestock are a major source of greenhouse gas emissions through enteric fermentation and manure management."],
+        ["paragraph", "Human-caused emissions have risen steadily since the industrial revolution."]
+      ]},
+      "expected": null
+    },
+    {
+      "id": "I_number_but_no_context",
+      "category": "no_valid_evidence",
+      "target": {"number": "14.5%", "phenomenon": "livestock greenhouse gas emissions", "population": "human-caused emissions"},
+      "document": {"blocks": [
+        ["heading", "Study area"],
+        ["paragraph", "The catchment covers 14.5 km2 of mixed farmland."],
+        ["paragraph", "The proportion of farms with irrigation was 14.5%."],
+        ["paragraph", "Rainfall averaged 14.5 mm per week during the dry season."]
+      ]},
+      "expected": null
+    },
+    {
+      "id": "J_heading_supplies_context",
+      "category": "heading_context",
+      "target": {"number": "14.5%", "phenomenon": "livestock greenhouse gas emissions", "population": "human-caused emissions"},
+      "document": {"blocks": [
+        ["heading", "Greenhouse gas emissions from livestock"],
+        ["paragraph", "This accounted for 14.5 percent of the anthropogenic total in the reference year."],
+        ["heading", "Crude protein concentration"],
+        ["paragraph", "This averaged 14.5 percent across the sampled diets."]
+      ]},
+      "expected": {"contains": "anthropogenic total"}
+    },
+    {
+      "id": "K_multipage_pdf_prevalence",
+      "category": "exact_prose",
+      "target": {"number": "14.5%", "phenomenon": "prevalence of the indicator", "population": "adults"},
+      "document": {"fixture": "multipage_stats.pdf"},
+      "expected": {"contains": "prevalence of the indicator among adults"}
+    },
+    {
+      "id": "L_academic_pdf_abstract_over_methods",
+      "category": "repeated_same_number",
+      "target": {"number": "14.5%", "direction": "decrease", "phenomenon": "lower risk of the composite outcome", "population": "highest fibre quartile"},
+      "document": {"fixture": "academic_paper.pdf"},
+      "expected": {"contains": "Background:"}
+    },
+    {
+      "id": "M_html_article_body",
+      "category": "exact_prose",
+      "target": {"number": "14.5%", "direction": "decrease", "phenomenon": "lower risk of composite cardiometabolic outcome", "population": "adults who ate the most dietary fibre"},
+      "document": {"fixture": "article_clean.html"},
+      "expected": {"contains": "Adults who ate the most dietary fibre had a 14.5% lower risk",
+                   "accept": ["Fibre intake linked to 14.5% lower cardiometabolic risk"]}
+    }
+  ]
+}
