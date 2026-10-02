@@ -17,11 +17,21 @@ dependencies = [
     # Image input (sourceroot/inputs/image.py): decode, metadata, EXIF, dHash.
     # OCR and QR stay behind interfaces; no vision model or cloud SDK.
     "pillow>=11.0",
+    # HTTP transport only. The API calls InvestigationRunner; it does not search.
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "python-multipart>=0.0.12",
+    # Persistence and the background job. Imported by the store and worker,
+    # not by investigation logic.
+    "sqlalchemy>=2.0",
+    "alembic>=1.14",
+    "psycopg[binary]>=3.2",
+    "redis>=5.0",
+    "rq>=2.0",
 ]
 
 # Test-only dependencies. Installed by `uv sync` by default; kept out of the
-# runtime `dependencies` above. No infrastructure (FastAPI, SQLAlchemy, Redis,
-# OpenAlex clients, ML libs) is declared until the stage that needs it lands.
+# runtime `dependencies` above. Provider clients stay inside services/.
 [dependency-groups]
 dev = [
     "pytest>=8.3",
@@ -37,7 +47,7 @@ pythonpath = ["."]
 testpaths = ["tests"]
 # Live tests are opt-in:
 #   uv run pytest -m live_llm / -m live_retrieval / -m live_web_retrieval / -m live_fetch
-addopts = "-q -m 'not live_llm and not live_retrieval and not live_web_retrieval and not live_fetch and not live_localization and not live_crossref and not live_federated'"
+addopts = "-q -m 'not live_llm and not live_retrieval and not live_web_retrieval and not live_fetch and not live_localization and not live_crossref and not live_federated and not live_postgres and not live_redis'"
 markers = [
     "live_llm: requires a running local Ollama with the configured model (opt-in)",
     "live_retrieval: requires internet access to the real OpenAlex API (opt-in)",
@@ -46,6 +56,8 @@ markers = [
     "live_web_retrieval: requires a reachable SearXNG instance with JSON output (opt-in)",
     "live_fetch: downloads real public documents over the internet (opt-in)",
     "live_localization: uses a previously acquired real document blob (opt-in; no download)",
+    "live_postgres: requires a reachable PostgreSQL and applied migrations (opt-in)",
+    "live_redis: requires a reachable Redis (opt-in)",
 ]
 
 [tool.ruff]

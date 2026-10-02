@@ -47,6 +47,8 @@ from sourceroot.pipeline.provenance import (
     build_provenance_graph,
     provenance_graph,
 )
+from sourceroot.pipeline.report import TrustLensReport, build_report
+from sourceroot.pipeline.verdict import ClaimVerdict, decide_verdict
 from sourceroot.pipeline.intelligence import (
     OriginCluster,
     SourceIntelligence,
@@ -165,6 +167,10 @@ __all__ = [
     "SourceIntelligence",
     "SourceIntelligenceSummary",
     "analyze_source_independence",
+    "ClaimVerdict",
+    "decide_verdict",
+    "TrustLensReport",
+    "build_report",
     "select_candidates",
     "provenance_parent_counts",
     "rank_candidates",

@@ -90,6 +90,23 @@ class Settings:
     video_probe_timeout_s: float = 15.0
     video_frame_timeout_s: float = 20.0
 
+    # HTTP transport (api/). The API does not choose providers. Bind to localhost
+    # unless a host is set. CORS is closed until origins are listed. `*` is rejected.
+    api_host: str = "127.0.0.1"
+    api_port: int = 8000
+    cors_allowed_origins: tuple[str, ...] = ()
+    api_max_upload_bytes: int = 15_728_640
+
+    # Persistence and queue. The API process does not open these connections
+    # unless a caller builds the Postgres store or the Redis queue.
+    database_url: str = "postgresql+psycopg://trustlens:changeme@localhost:5432/trustlens"
+    redis_url: str = "redis://localhost:6379/0"
+    redis_queue_name: str = "trustlens"
+    worker_max_retries: int = 2
+    cache_pipeline_version: str = "1"
+    investigation_cache_ttl_seconds: int = 604_800
+    investigation_lock_ttl_seconds: int = 3_600
+
     @property
     def user_agent(self) -> str:
         base = "SourceRoot/0.1 academic-capstone"
@@ -195,6 +212,36 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     if not 1.0 <= video_frame_timeout <= 120.0:
         raise ConfigError("VIDEO_FRAME_TIMEOUT_S must be between 1 and 120")
 
+    api_port = _get_int(e, "API_PORT", 8000)
+    if not 1 <= api_port <= 65535:
+        raise ConfigError("API_PORT must be between 1 and 65535")
+    api_host = e.get("API_HOST", "127.0.0.1").strip() or "127.0.0.1"
+    api_max_upload = _get_int(e, "API_MAX_UPLOAD_BYTES", 15_728_640)
+    if not 1_000 <= api_max_upload <= 104_857_600:
+        raise ConfigError("API_MAX_UPLOAD_BYTES must be between 1000 and 104857600")
+    cors_raw = e.get("CORS_ALLOWED_ORIGINS", "")
+    cors_origins = tuple(part.strip().rstrip("/") for part in cors_raw.split(",") if part.strip())
+    if any(origin == "*" for origin in cors_origins):
+        raise ConfigError("CORS_ALLOWED_ORIGINS must list explicit origins; '*' is not allowed")
+    database_url = e.get(
+        "DATABASE_URL",
+        "postgresql+psycopg://trustlens:changeme@localhost:5432/trustlens",
+    ).strip()
+    if not database_url:
+        raise ConfigError("DATABASE_URL must not be empty")
+    redis_url = e.get("REDIS_URL", "redis://localhost:6379/0").strip() or "redis://localhost:6379/0"
+    redis_queue_name = e.get("REDIS_QUEUE_NAME", "trustlens").strip() or "trustlens"
+    worker_max_retries = _get_int(e, "WORKER_MAX_RETRIES", 2)
+    if not 0 <= worker_max_retries <= 5:
+        raise ConfigError("WORKER_MAX_RETRIES must be between 0 and 5")
+    cache_pipeline_version = e.get("CACHE_PIPELINE_VERSION", "1").strip() or "1"
+    cache_ttl = _get_int(e, "INVESTIGATION_CACHE_TTL_SECONDS", 604_800)
+    if cache_ttl < 60:
+        raise ConfigError("INVESTIGATION_CACHE_TTL_SECONDS must be at least 60")
+    lock_ttl = _get_int(e, "INVESTIGATION_LOCK_TTL_SECONDS", 3_600)
+    if lock_ttl < 30:
+        raise ConfigError("INVESTIGATION_LOCK_TTL_SECONDS must be at least 30")
+
     crossref_timeout = _get_float(e, "CROSSREF_TIMEOUT", 20.0)
     if not 1.0 <= crossref_timeout <= 120.0:
         raise ConfigError("CROSSREF_TIMEOUT must be between 1 and 120")
@@ -246,4 +293,15 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         video_max_keyframes=video_max_keyframes,
         video_probe_timeout_s=video_probe_timeout,
         video_frame_timeout_s=video_frame_timeout,
+        api_host=api_host,
+        api_port=api_port,
+        cors_allowed_origins=cors_origins,
+        api_max_upload_bytes=api_max_upload,
+        database_url=database_url,
+        redis_url=redis_url,
+        redis_queue_name=redis_queue_name,
+        worker_max_retries=worker_max_retries,
+        cache_pipeline_version=cache_pipeline_version,
+        investigation_cache_ttl_seconds=cache_ttl,
+        investigation_lock_ttl_seconds=lock_ttl,
     )

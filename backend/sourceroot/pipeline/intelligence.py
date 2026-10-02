@@ -90,19 +90,19 @@ class OriginCluster(BaseModel):
 class SourceIntelligenceSummary(BaseModel):
     """Counts a later report can read. None of these fields is a truth verdict."""
 
-    total_sources: int
-    classified_sources: int
-    independent_sources: int
-    dependent_sources: int
-    possibly_dependent_sources: int
-    unknown_sources: int
-    origin_cluster_count: int
-    evidence_origin_count: int
-    supporting_passage_count: int
-    independent_support_origins: int
-    contradicting_passage_count: int
-    independent_contradict_origins: int
-    repeating_sources: int
+    total_sources: int = 0
+    classified_sources: int = 0
+    independent_sources: int = 0
+    dependent_sources: int = 0
+    possibly_dependent_sources: int = 0
+    unknown_sources: int = 0
+    origin_cluster_count: int = 0
+    evidence_origin_count: int = 0
+    supporting_passage_count: int = 0
+    independent_support_origins: int = 0
+    contradicting_passage_count: int = 0
+    independent_contradict_origins: int = 0
+    repeating_sources: int = 0
     clusters: list[OriginCluster] = Field(default_factory=list)
     sources: list[SourceIntelligence] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)

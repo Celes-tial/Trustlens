@@ -46,6 +46,10 @@ backend/
       compare.py           # claim → bounded candidates → acquire → parse → localize; no verdict
       stance.py            # evidence stance for one grounded passage; not a claim verdict
       intelligence.py      # source dependence and origin clusters; not a verdict or a quality score
+      verdict.py           # deterministic claim verdict from stance + origins; no LLM, no report
+      report.py            # TrustLensReport assembled from upstream results; no new investigation
+    investigation/         # in-memory Investigation + runner; calls the stages above, no API or database
+    api/                   # FastAPI transport: calls InvestigationRunner; no pipeline logic
       retrieve.py          # dedupe (DOI > canonical URL > id > title) -> prescreen -> rank; run_provider
       expand.py            # depth-1 explicit references/links -> child candidates + ProvenanceLink
       sources.py           # retrieve_sources_with_trace: OpenAlex + web -> merge -> rank -> expand once
@@ -255,6 +259,122 @@ edge is not. Origin cluster ids are stable. `primary_evidence` means likely
 primary evidence for this claim, not a confirmed original source. Support and
 contradiction tallies stay separate from how many of those origins are
 independent. There is no investigation verdict and no credibility score.
+
+## Deterministic claim verdict (not a report)
+
+`decide_verdict` reads one atomic claim, its stance result, its source
+intelligence, and its comparison. It does not call a model. The label is one
+of `SUPPORTED`, `CONTRADICTED`, `PARTIALLY_SUPPORTED`, `CONTEXT_CHANGED`,
+`FIGURE_MISMATCH`, or `INSUFFICIENT_EVIDENCE`. Counts are qualifying origins,
+not pages and not provider hits. A repeats passage never supplies support by
+itself. Unknown independence is not counted as independent. One supporting
+origin and one contradicting origin stay unresolved. A matching percentage
+does not override a changed population, metric, or causal wording.
+`numbers.py` decides whether figures match. The frozen `Verdict` model is
+left unchanged. This output is structured data, not user-facing prose.
+
+## Persistence and local services
+
+PostgreSQL is the durable investigation store. Redis is the queue, the active-job
+lock, and the cache coordinator. Reports are not stored only in Redis.
+
+Start the local services from the repository root:
+
+```
+docker compose up -d postgres redis
+```
+
+Apply migrations from `backend/`:
+
+```
+py -3.14 -m alembic upgrade head
+```
+
+`DATABASE_URL` defaults to
+`postgresql+psycopg://trustlens:changeme@localhost:5432/trustlens`.
+That password is for this local compose file only.
+
+Ordinary `py -3.14 -m pytest` uses `InMemoryInvestigationStore` and does not
+need PostgreSQL or Redis. Opt-in checks:
+
+```
+py -3.14 -m pytest -m live_postgres
+py -3.14 -m pytest -m live_redis
+```
+
+The API process that should use PostgreSQL and the queue is
+`py -3.14 -m sourceroot.api.serve`. The worker is
+`py -3.14 -m sourceroot.worker`. The compose file also defines `api` and
+`worker` services that use the same Postgres and Redis. Those containers were
+not started in this milestone. Importing the FastAPI app module does not
+open those connections. The frontend can poll `GET /api/investigations/{id}`
+while a job is queued or running. There is no event stream and no progress
+percentage. `current_stage` and `progress` are the stage events the runner
+recorded. Stages are not equal units of time.
+
+## HTTP API
+
+`create_app` exposes investigations over HTTP. The routes build an
+`InputArtifact`, store a queued investigation, and enqueue its id. They do not
+search, fetch, or decide a verdict, and they do not call `runner.run`. Text
+and URL use JSON. A document, image, or video is multipart and is passed
+through as bytes. URL fetching stays in the existing input adapter, which
+keeps the SSRF checks.
+
+`GET /api/investigations/{id}` returns status, current stage, per-claim state, stage events,
+warnings, failures, cache metadata, and whether a report exists. `cache_hit` is true only
+when this response reused a stored investigation. It is not part of the report and it
+does not change stance, independence, or the verdict. Completed and partial
+investigations that have a report are reusable for
+`INVESTIGATION_CACHE_TTL_SECONDS` (7 days by default). `?force_refresh=true`
+skips that reuse and the active-job lock. It does not skip validation or SSRF
+checks. An optional `Idempotency-Key` header (at most 200 characters, not an
+authentication token) returns the same investigation for a repeated request,
+including when force refresh is set. The key is stored as a SHA-256 digest.
+`GET /api/investigations/{id}/report`
+returns that claim's `TrustLensReport`, or `{"reports": [...]}` when the
+submission produced more than one. Those reports are not merged into one
+verdict. `FAILED`, `PARTIAL`, and `INSUFFICIENT_EVIDENCE` are normal HTTP 200/201
+results. An unknown id is 404. An unexpected exception is a generic 500 with no
+traceback.
+
+Results sit in `InMemoryInvestigationStore` for the life of the process.
+`GET /api/health` does not call a provider. The default bind is `127.0.0.1:8000`,
+and CORS stays closed until `CORS_ALLOWED_ORIGINS` lists explicit origins.
+
+## Investigation orchestration
+
+`run_investigation` accepts one `InputArtifact` and calls the existing adapters
+and pipeline stages. It does not search, fetch, classify, or choose a verdict
+on its own. The frozen `contracts.Investigation` job record is unchanged.
+
+One submission can yield zero or more atomic claims. Each claim keeps its own
+search result, provenance graph, comparison, stance, source summary, verdict,
+and `TrustLensReport`. Claims run one after another. One claim's failure does
+not drop the others. The investigation is `COMPLETE` when every claim finished
+cleanly or there was nothing checkable, `PARTIAL` when at least one claim
+finished and another failed or stayed partial, and `FAILED` only when the
+submission produced no usable claim output.
+
+Stage events follow the work that actually ran. `compare_claim` still performs
+acquisition, parsing, and localization, so those are not separate events.
+There is no timer and no progress increment. A clean input with no checkable
+claim does not call the search router.
+
+## Structured report (assembly only)
+
+`build_report` turns one atomic claim and the results already produced into a
+`TrustLensReport`. It does not search, fetch, classify, or choose a verdict.
+The verdict label and reason codes are copied. Evidence items keep the exact
+passage text, with page and section when the comparison recorded them. Origin
+counts are copied from the verdict or the source summary. Repeats stay separate
+from independent origins. A likely primary source is set only when source
+intelligence already marked an independent `primary_evidence` source, and it
+is not called a confirmed original. Source-trail steps are edges from the
+provenance graph, walked at most `REPORT_MAX_TRAIL_DEPTH` hops from each
+examined source, and a cycle cannot extend the walk. Distortion points are
+only the context and figure reason codes the verdict already carries. A failed
+fetch is a limitation and does not drop the rest of the report.
 
 ## Combined source retrieval + depth-1 provenance (stops at source discovery)
 
