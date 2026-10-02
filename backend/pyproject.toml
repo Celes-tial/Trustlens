@@ -1,0 +1,64 @@
+[project]
+name = "sourceroot"
+version = "0.1.0"
+description = "TrustLens v1 — statistical claim provenance (backend contracts, numeric engine, extraction)"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "pydantic>=2.11",
+    "httpx>=0.27",             # Ollama / OpenAlex / SearXNG / document fetch (services/*)
+    # Document parsing (sourceroot/parsing/). PyMuPDF is the primary PDF text layer;
+    # pdfplumber is the preferred table backend (tables.py falls back to PyMuPDF's
+    # find_tables — a port of pdfplumber's algorithm — when pdfplumber is not importable,
+    # e.g. 32-bit Windows where its `cryptography` dependency has no wheel).
+    "pymupdf>=1.24",
+    "pdfplumber>=0.11",
+    "beautifulsoup4>=4.12",
+    "readability-lxml>=0.8",
+    # Image input (sourceroot/inputs/image.py): decode, metadata, EXIF, dHash.
+    # OCR and QR stay behind interfaces; no vision model or cloud SDK.
+    "pillow>=11.0",
+    # HTTP transport only. The API calls InvestigationRunner; it does not search.
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "python-multipart>=0.0.12",
+    # Persistence and the background job. Imported by the store and worker,
+    # not by investigation logic.
+    "sqlalchemy>=2.0",
+    "alembic>=1.14",
+    "psycopg[binary]>=3.2",
+    "redis>=5.0",
+    "rq>=2.0",
+]
+
+# Test-only dependencies. Installed by `uv sync` by default; kept out of the
+# runtime `dependencies` above. Provider clients stay inside services/.
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+]
+
+[tool.uv]
+# This is a plain source tree, not a distributable package: don't build/install
+# it. Imports resolve via tool.pytest.ini_options.pythonpath below.
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+# Live tests are opt-in:
+#   uv run pytest -m live_llm / -m live_retrieval / -m live_web_retrieval / -m live_fetch
+addopts = "-q -m 'not live_llm and not live_retrieval and not live_web_retrieval and not live_fetch and not live_localization and not live_crossref and not live_federated and not live_postgres and not live_redis'"
+markers = [
+    "live_llm: requires a running local Ollama with the configured model (opt-in)",
+    "live_retrieval: requires internet access to the real OpenAlex API (opt-in)",
+    "live_crossref: requires internet access to the real Crossref API (opt-in)",
+    "live_federated: optional live OpenAlex and Crossref smoke for federated_search (opt-in; SearXNG is not required)",
+    "live_web_retrieval: requires a reachable SearXNG instance with JSON output (opt-in)",
+    "live_fetch: downloads real public documents over the internet (opt-in)",
+    "live_localization: uses a previously acquired real document blob (opt-in; no download)",
+    "live_postgres: requires a reachable PostgreSQL and applied migrations (opt-in)",
+    "live_redis: requires a reachable Redis (opt-in)",
+]
+
+[tool.ruff]
+line-length = 100
