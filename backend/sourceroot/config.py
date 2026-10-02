@@ -106,6 +106,7 @@ class Settings:
     cache_pipeline_version: str = "1"
     investigation_cache_ttl_seconds: int = 604_800
     investigation_lock_ttl_seconds: int = 3_600
+    investigation_rate_limit_per_minute: int = 30
 
     @property
     def user_agent(self) -> str:
@@ -241,6 +242,9 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     lock_ttl = _get_int(e, "INVESTIGATION_LOCK_TTL_SECONDS", 3_600)
     if lock_ttl < 30:
         raise ConfigError("INVESTIGATION_LOCK_TTL_SECONDS must be at least 30")
+    submit_limit = _get_int(e, "INVESTIGATION_RATE_LIMIT_PER_MINUTE", 30)
+    if not 0 <= submit_limit <= 600:
+        raise ConfigError("INVESTIGATION_RATE_LIMIT_PER_MINUTE must be between 0 and 600")
 
     crossref_timeout = _get_float(e, "CROSSREF_TIMEOUT", 20.0)
     if not 1.0 <= crossref_timeout <= 120.0:
@@ -304,4 +308,5 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         cache_pipeline_version=cache_pipeline_version,
         investigation_cache_ttl_seconds=cache_ttl,
         investigation_lock_ttl_seconds=lock_ttl,
+        investigation_rate_limit_per_minute=submit_limit,
     )

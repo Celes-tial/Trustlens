@@ -30,6 +30,9 @@ class InMemoryInvestigationStore:
         self._items: dict[str, InvestigationResult] = {}
         self._lock = Lock()
 
+    def ping(self) -> None:
+        return None
+
     def put(self, result: InvestigationResult) -> None:
         with self._lock:
             self._items[result.investigation_id] = result

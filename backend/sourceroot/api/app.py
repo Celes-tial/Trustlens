@@ -6,8 +6,11 @@ socket. ``create_app`` stores the injected runner and the in-memory store.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from sourceroot.api.errors import internal_error_response
@@ -51,7 +54,15 @@ def create_app(
     )
     application.include_router(router)
     application.add_exception_handler(Exception, _unhandled)
+    _mount_frontend(application)
     return application
+
+
+def _mount_frontend(application: FastAPI) -> None:
+    """Serve the TrustLens web app from the same origin. API routes stay first."""
+    static = Path(__file__).resolve().parents[3] / "TrustLens" / "app" / "static"
+    if (static / "index.html").is_file():
+        application.mount("/", StaticFiles(directory=static, html=True), name="frontend")
 
 
 async def _unhandled(request, exc: Exception):  # noqa: ARG001

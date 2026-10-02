@@ -24,6 +24,12 @@ class PostgresInvestigationStore:
         self._database_url = database_url
         self._session_factory: sessionmaker[Session] | None = None
 
+    def ping(self) -> None:
+        from sqlalchemy import text
+
+        with self._session() as session:
+            session.execute(text("SELECT 1"))
+
     def put(self, result: InvestigationResult) -> None:
         self._write(result)
 

@@ -45,6 +45,7 @@ class InvestigationView(BaseModel):
     partial_claim_count: int
     report_available: bool
     cache_hit: bool = False
+    submitted_text: str = ""
     claims: list[ClaimState] = Field(default_factory=list)
     progress: list[StageEvent] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
@@ -92,6 +93,7 @@ def investigation_view(result: InvestigationResult) -> InvestigationView:
         partial_claim_count=result.partial_claim_count,
         report_available=any(run.report is not None for run in result.claims) or bool(result.reports),
         cache_hit=result.cache_hit,
+        submitted_text=result.input_summary.text or result.input_summary.source_url or "",
         claims=claims,
         progress=list(result.stage_events),
         warnings=list(result.warnings),

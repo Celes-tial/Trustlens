@@ -5,6 +5,9 @@ They do not search, fetch, parse, classify, or decide a verdict.
 
 from __future__ import annotations
 
+import time
+from pathlib import Path
+
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
@@ -28,9 +31,28 @@ def health() -> HealthResponse:
     return HealthResponse()
 
 
+@router.get("/ready")
+def ready(request: Request) -> JSONResponse:
+    """Local dependencies only. This does not call search providers or Ollama."""
+    checks: dict[str, str] = {}
+    try:
+        request.app.state.store.ping()
+        checks["store"] = "ok"
+    except Exception:
+        return JSONResponse(status_code=503, content={"status": "unavailable", "store": "unavailable"})
+    try:
+        request.app.state.coordinator.ping()
+        checks["redis"] = "ok"
+    except Exception:
+        return JSONResponse(status_code=503, content={"status": "unavailable", "redis": "unavailable", **checks})
+    return JSONResponse(content={"status": "ok", "checks": checks})
+
+
 @router.post("/investigations", status_code=201)
 async def create_investigation(request: Request) -> JSONResponse:
     settings: Settings = request.app.state.settings
+    if not _within_submit_limit(request, settings.investigation_rate_limit_per_minute):
+        return error_response(429, "too many submissions")
     artifact = await _artifact(request, settings)
     try:
         result, created = accept_submission(
@@ -125,8 +147,10 @@ async def _from_multipart(request: Request, settings: Settings) -> InputArtifact
     limit = _upload_limit(input_type, settings)
     if len(data) > limit:
         raise HTTPException(status_code=413, detail="payload too large")
-    filename = getattr(upload, "filename", None) or None
+    filename = _safe_filename(getattr(upload, "filename", None))
     mime = getattr(upload, "content_type", None) or None
+    if _looks_like_archive(filename, data):
+        raise HTTPException(status_code=415, detail="archives are not accepted")
     return _build(input_type, payload=data, filename=filename, mime_type=mime)
 
 
@@ -136,6 +160,42 @@ def _upload_limit(input_type: InputType, settings: Settings) -> int:
     if input_type is InputType.DOCUMENT:
         return settings.fetch_max_document_bytes
     return settings.api_max_upload_bytes
+
+
+def _within_submit_limit(request: Request, limit: int) -> bool:
+    if limit <= 0:
+        return True
+    now = time.monotonic()
+    bucket: list[float] = getattr(request.app.state, "submit_times", None)
+    if bucket is None:
+        bucket = []
+        request.app.state.submit_times = bucket
+    cutoff = now - 60
+    while bucket and bucket[0] < cutoff:
+        bucket.pop(0)
+    if len(bucket) >= limit:
+        return False
+    bucket.append(now)
+    return True
+
+
+def _safe_filename(name: str | None) -> str | None:
+    if not name:
+        return None
+    base = Path(name.replace("\\", "/")).name
+    if base in {"", ".", ".."}:
+        return None
+    return base[:180]
+
+
+_ARCHIVES = frozenset({".zip", ".tar", ".gz", ".tgz", ".7z", ".rar"})
+
+
+def _looks_like_archive(filename: str | None, data: bytes) -> bool:
+    suffix = Path(filename or "").suffix.lower()
+    if suffix in _ARCHIVES:
+        return True
+    return data.startswith(b"PK\x03\x04") or data.startswith(b"\x1f\x8b")
 
 
 def _idempotency_key(request: Request) -> str | None:

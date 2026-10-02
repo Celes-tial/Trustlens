@@ -15,7 +15,7 @@ class RedisJobQueue:
         from redis import Redis
         from rq import Queue, Retry
 
-        connection = Redis.from_url(self.redis_url)
+        connection = Redis.from_url(self.redis_url, protocol=2)
         queue = Queue(self.queue_name, connection=connection)
         retry = Retry(max=self.max_retries) if self.max_retries else None
         queue.enqueue(

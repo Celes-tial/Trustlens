@@ -5,6 +5,7 @@ from uuid import UUID
 from sourceroot.claims import (
     ClaimCandidate,
     ClaimExtraction,
+    DeterministicClaimSegmenter,
     extract_atomic_claims,
 )
 from sourceroot.inputs import InputArtifact, InputType, TextInputAdapter
@@ -119,6 +120,15 @@ def test_other_claim_kinds_keep_place_time_and_quote_fields():
     assert result.claims[1].geography == "Geneva" and result.claims[1].timeframe == "2023"
     assert result.claims[2].phenomenon == "productivity"
     assert all(c.statistical_claim is None for c in result.claims)
+
+
+def test_deterministic_segmenter_marks_one_number_as_statistical():
+    text = f"{LIVESTOCK} The hearing was held in Geneva."
+    result = extract_atomic_claims(_content(text), DeterministicClaimSegmenter())
+    assert [claim.claim_type for claim in result.claims] == ["statistical", "factual"]
+    assert result.claims[0].source_text == LIVESTOCK
+    assert result.claims[0].number is not None
+    assert result.claims[0].number.value == 14.5
 
 
 def test_unavailable_segmenter_invents_nothing():

@@ -8,6 +8,7 @@ path. Uncheckable or ungrounded proposals are dropped, not turned into claims.
 
 from __future__ import annotations
 
+import re
 from typing import Literal, Protocol
 from uuid import UUID
 
@@ -90,6 +91,43 @@ class ClaimSegmenter(Protocol):
 class UnavailableClaimSegmenter:
     def segment(self, text: str) -> list[ClaimCandidate]:
         raise ClaimSegmentationUnavailable("Claim segmentation is not configured")
+
+
+_SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"“])")
+
+
+class DeterministicClaimSegmenter:
+    """Split sentences and mark a single number as statistical.
+
+    Numbers come from ``numbers.py``. This segmenter does not call a model
+    and does not decide whether a claim is true.
+    """
+
+    def segment(self, text: str) -> list[ClaimCandidate]:
+        found: list[ClaimCandidate] = []
+        for piece in _SENTENCE_BREAK.split(text or ""):
+            sentence = " ".join(piece.split())
+            if len(sentence) < 12 or sentence.endswith("?"):
+                continue
+            facts = extract_numeric_facts(sentence)
+            if len(facts) == 1:
+                fact = facts[0]
+                found.append(ClaimCandidate(
+                    text=sentence,
+                    claim_type="statistical",
+                    statistic_text=sentence[fact.char_start:fact.char_end],
+                    origin="deterministic",
+                ))
+                continue
+            lowered = f" {sentence.lower()} "
+            if '"' in sentence or "“" in sentence or "”" in sentence:
+                kind = "quotation"
+            elif " because " in lowered or " causes " in lowered or " caused " in lowered:
+                kind = "causal"
+            else:
+                kind = "factual"
+            found.append(ClaimCandidate(text=sentence, claim_type=kind, origin="deterministic"))
+        return found
 
 
 def _locate(fragment: str, text: str) -> tuple[int, int] | None:

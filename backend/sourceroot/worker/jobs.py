@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
+from sourceroot.observe import StageTimer, log_event
 from sourceroot.investigation.models import (
     InvestigationFailure,
     InvestigationResult,
@@ -45,6 +46,7 @@ def perform(
     not looped here, so RQ can apply its own bounded retry.
     """
     del max_attempts
+    timer = StageTimer()
     current = store.get(investigation_id)
     if current is None:
         return None
@@ -66,6 +68,13 @@ def perform(
     except Exception:
         failed = fail_investigation(store, investigation_id, "WORKER_FAILED", "investigation failed")
         settle_cache(coordinator, failed, cache_ttl_seconds)
+        log_event(
+            "investigation_failed",
+            investigation_id=investigation_id,
+            status="FAILED",
+            failure_code="WORKER_FAILED",
+            duration_ms=timer.milliseconds(),
+        )
         return failed
     result.fingerprint = fingerprint
     result.pipeline_version = pipeline_version
@@ -75,6 +84,13 @@ def perform(
         result.completed_at = datetime.now(timezone.utc)
     store.put(result)
     settle_cache(coordinator, result, cache_ttl_seconds)
+    log_event(
+        "investigation_finished",
+        investigation_id=investigation_id,
+        status=result.status.value,
+        current_stage=result.investigation.current_stage.value,
+        duration_ms=timer.milliseconds(),
+    )
     return result
 
 
@@ -119,8 +135,8 @@ def investigation_job(investigation_id: str) -> None:
     from rq import get_current_job
 
     from sourceroot.config import load_settings
-    from sourceroot.investigation.runner import InvestigationRunner
     from sourceroot.persistence.postgres import PostgresInvestigationStore
+    from sourceroot.runtime import build_runner
 
     settings = load_settings()
     store = PostgresInvestigationStore(settings.database_url)
@@ -130,7 +146,7 @@ def investigation_job(investigation_id: str) -> None:
     try:
         perform(
             investigation_id,
-            runner=InvestigationRunner(),
+            runner=build_runner(settings),
             store=store,
             max_attempts=settings.worker_max_retries + 1,
             coordinator=coordinator,

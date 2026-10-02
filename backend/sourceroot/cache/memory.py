@@ -62,6 +62,9 @@ class MemoryCoordinator:
         self._check()
         self.active.pop(fingerprint, None)
 
+    def ping(self) -> None:
+        return None
+
     def _check(self) -> None:
         if self.broken:
             raise CacheUnavailable("cache coordination is unavailable")

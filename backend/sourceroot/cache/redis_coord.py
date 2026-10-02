@@ -52,9 +52,13 @@ class RedisCoordinator:
             return raw.decode("utf-8")
         return str(raw)
 
+    def ping(self) -> None:
+        if self._redis().ping() is not True:
+            raise ConnectionError("redis did not answer")
+
     def _redis(self):
         if self._client is None:
             from redis import Redis
 
-            self._client = Redis.from_url(self.redis_url, socket_connect_timeout=1)
+            self._client = Redis.from_url(self.redis_url, protocol=2, socket_connect_timeout=1)
         return self._client

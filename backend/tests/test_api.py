@@ -396,3 +396,45 @@ def test_api_modules_do_not_import_providers_or_fetch_urls():
     })
     assert "httpx.get" not in source
     assert "socket.getaddrinfo" not in source
+
+
+def test_ready_checks_local_dependencies_only():
+    response = _client(FakeRunner()).get("/api/ready")
+    assert response.status_code == 200
+    assert response.json()["checks"]["store"] == "ok"
+    assert response.json()["checks"]["redis"] == "ok"
+
+
+def test_submit_rate_limit_is_bounded():
+    client = _client(FakeRunner(), settings=Settings(investigation_rate_limit_per_minute=1))
+    first = client.post("/api/investigations", json={"input_type": "text", "text": "A checkable sentence."})
+    second = client.post("/api/investigations", json={"input_type": "text", "text": "Another checkable sentence."})
+    assert first.status_code == 201
+    assert second.status_code == 429
+    assert second.json()["detail"] == "too many submissions"
+    assert client.app.state.queue.jobs == [first.json()["id"]]
+
+
+def test_archive_and_path_traversal_filenames_are_rejected_or_flattened():
+    client = _client(FakeRunner())
+    archive = client.post(
+        "/api/investigations",
+        data={"input_type": "document"},
+        files={"file": ("notes.zip", b"PK\x03\x04not-a-real-zip", "application/zip")},
+    )
+    disguised = client.post(
+        "/api/investigations",
+        data={"input_type": "document"},
+        files={"file": ("report.pdf", b"PK\x03\x04still-a-zip", "application/pdf")},
+    )
+    assert archive.status_code == 415
+    assert disguised.status_code == 415
+    nested = client.post(
+        "/api/investigations",
+        data={"input_type": "document"},
+        files={"file": ("../../secret.txt", b"%PDF-1.4 tiny", "application/pdf")},
+    )
+    assert nested.status_code == 201
+    stored = client.app.state.store.get(nested.json()["id"]).investigation.input_artifact
+    assert stored.filename == "secret.txt"
+    assert ".." not in (stored.filename or "")

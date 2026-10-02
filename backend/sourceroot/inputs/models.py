@@ -13,7 +13,9 @@ from enum import Enum
 from typing import Any, Literal
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+import base64
+
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator, model_validator
 
 from sourceroot.parsing.models import ParsedBlock, ParsedDocument, ParsedTable
 from sourceroot.services.fetch import FetchResult
@@ -66,6 +68,21 @@ class InputArtifact(BaseModel):
     payload: bytes | None = None
     metadata: dict[str, Any] = Field(default_factory=dict)
     created_at: datetime | None = None
+
+    @field_serializer("payload", when_used="json")
+    def _payload_json(self, value: bytes | None) -> str | None:
+        if value is None:
+            return None
+        return "base64:" + base64.b64encode(value).decode("ascii")
+
+    @field_validator("payload", mode="before")
+    @classmethod
+    def _payload_from_json(cls, value: object) -> object:
+        if isinstance(value, str) and value.startswith("base64:"):
+            return base64.b64decode(value[7:])
+        if isinstance(value, str):
+            return value.encode("utf-8")
+        return value
 
     @model_validator(mode="after")
     def _required_for_type(self) -> InputArtifact:
