@@ -270,3 +270,34 @@ def build_queries(target: ClaimTarget, *, max_queries: int = DEFAULT_MAX_QUERIES
     if not proposals and variants:          # degenerate target: number only
         proposals.append((variants[0], "statistic_phenomenon"))
     return _dedupe_queries(proposals, max_queries)
+
+
+def build_topic_queries(
+    text: str, *, purpose: QueryPurpose = "topic", max_queries: int = DEFAULT_MAX_QUERIES
+) -> list[Query]:
+    """One query from content terms when there is no ClaimTarget to spell a statistic.
+
+    Used for checkable claims that have no number. The router picks the provider;
+    this function only chooses the words."""
+    if max_queries < 1:
+        raise ValueError("max_queries must be >= 1")
+    terms = content_terms(text)[:12]
+    if not terms:
+        return []
+    return _dedupe_queries([(" ".join(terms), purpose)], max_queries)
+
+
+def queries_for_route(
+    route: str,
+    *,
+    target: ClaimTarget | None,
+    text: str,
+    max_queries: int = DEFAULT_MAX_QUERIES,
+) -> list[Query]:
+    """Queries for one already-chosen provider. No provider HTTP and no routing."""
+    if target is not None and route in ("openalex", "crossref"):
+        return build_queries(target, max_queries=max_queries)
+    if target is not None and route == "searxng":
+        return build_web_queries(target, max_queries=max_queries)
+    purpose: QueryPurpose = "topic"
+    return build_topic_queries(text, purpose=purpose, max_queries=max_queries)

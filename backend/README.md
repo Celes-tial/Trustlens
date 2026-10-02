@@ -40,6 +40,10 @@ backend/
       blobstore.py         # content-addressed data/blobs/<sha256>.<pdf|html>, atomic, idempotent
     pipeline/
       query.py             # build_queries (scholarly) + build_web_queries (report/PDF oriented)
+      router.py            # deterministic SearchRouter: which existing provider runs; not a new ranker
+      federated.py         # federated_search: router results → existing depth-1 expansion → final rank
+      provenance.py        # ProvenanceGraph: source nodes and directed edges; no network, no new discovery
+      compare.py           # claim → bounded candidates → acquire → parse → localize; no verdict
       retrieve.py          # dedupe (DOI > canonical URL > id > title) -> prescreen -> rank; run_provider
       expand.py            # depth-1 explicit references/links -> child candidates + ProvenanceLink
       sources.py           # retrieve_sources_with_trace: OpenAlex + web -> merge -> rank -> expand once
@@ -167,8 +171,59 @@ OpenAlex needs no API key. `OPENALEX_MAILTO` opts into the polite pool;
 goes through `normalize_doi`, so `10.1186/…`, `doi:10.1186/…`, and
 `https://doi.org/10.1186/…` share one canonical key with an OpenAlex hit.
 `dedupe_candidates` keeps that as one source and records both providers on
-`found_by`. `retrieve_sources` does not call Crossref. There is no SearchRouter.
+`found_by`. `retrieve_sources` does not call Crossref. The SearchRouter can.
 `CROSSREF_CONTACT_EMAIL` is optional and is not a secret.
+
+## Search router (which provider, not a new ranker)
+
+```
+AtomicClaim ─► SearchContext ─► SearchPlan
+            ─► run_provider on the selected existing clients
+            ─► dedupe_candidates ─► prescreen + rank_candidates
+```
+
+Rules are explicit and do not call a model. A statistical claim selects OpenAlex,
+Crossref, and SearXNG. An event selects SearXNG. Scholarly indexes are added for
+causal, factual, quotation, attribution, and comparative claims only when the
+claim has a number or a research term. Image and video inputs do not start image
+or video search; the text already extracted from them uses the providers above.
+News and historical search are signals only.
+
+One provider outage stays selected on the plan and is recorded as unavailable.
+The other providers' candidates are kept (`partial`). Every selected provider
+failing is `failed`, which is not the same as `no_results`. `retrieve_sources`
+is unchanged and does not go through this router.
+
+`federated_search` is the path that continues after the router. It dedupes
+provider hits, ranks them with the existing prescreen, inspects a bounded set
+of those parents once through `expand_candidates`, merges the children, and
+ranks again with provenance support. The same OpenAlex work returned by
+Crossref is one parent, so its references are fetched once. Two different
+papers that both cite a report still count as two parents. An expansion error
+is recorded on its own and does not hide a provider outage or drop the parents.
+
+## Provenance graph (relationships, not a new search)
+
+`found_by` says which indexes returned a document. A graph edge says how two
+documents are related. OpenAlex is never an endpoint. Direction is
+`from --relation--> to`: `references` means the first source references the
+second, `links_to` means it links to the second, `syndicated_from` means it
+appears to come from the second. Depth-1 OpenAlex references and HTML links
+become observed edges. The same logical edge can carry more than one
+observation, and those observations do not count as extra parents. An inferred
+edge is allowed by the model and is not labelled observed. `provenance_graph`
+reads a finished federated result. It does not fetch URLs or change ranking.
+The graph does not decide which node is the original source.
+
+## Claim-to-evidence comparison (passages, not a verdict)
+
+`compare_claim` takes one atomic claim and a finished federated result. It
+keeps the ranked `final_candidates` order, stops after a small bound, and
+runs the existing acquire, parse, and localize steps. A statistical claim
+uses numeric-first localization. A claim with no number is matched by shared
+terms only, and those passages are not treated as confirmed evidence. Fetch
+and parse failures are recorded per source and do not stop the others. The
+result has no verdict and does not relabel a passage as confirmed or mismatched.
 
 ## Combined source retrieval + depth-1 provenance (stops at source discovery)
 

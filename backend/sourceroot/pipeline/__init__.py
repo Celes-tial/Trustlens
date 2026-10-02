@@ -24,6 +24,12 @@ Localization (no network, no LLM):
 
 from sourceroot.pipeline.acquire import AcquisitionResult, UrlChoice, acquire, select_urls
 from sourceroot.pipeline.chunk import ChunkResult, ChunkTrace, Passage, chunk
+from sourceroot.pipeline.federated import (
+    FederatedCounts,
+    FederatedSearchResult,
+    InspectedParent,
+    federated_search,
+)
 from sourceroot.pipeline.expand import (
     ExpansionResult,
     ExpansionTrace,
@@ -34,14 +40,40 @@ from sourceroot.pipeline.expand import (
     provenance_parent_counts,
     select_source_links,
 )
+from sourceroot.pipeline.provenance import (
+    ProvenanceEdge,
+    ProvenanceGraph,
+    SourceNode,
+    build_provenance_graph,
+    provenance_graph,
+)
+from sourceroot.pipeline.compare import (
+    ClaimEvidenceComparison,
+    SourceComparison,
+    compare_claim,
+    select_candidates,
+)
 from sourceroot.pipeline.localize import LocalizationResult, LocalizationTrace, RankedPassage, localize
 from sourceroot.pipeline.query import (
     Query,
     QueryPurpose,
     build_queries,
+    build_topic_queries,
     build_web_queries,
     content_terms,
     number_variants,
+    queries_for_route,
+)
+from sourceroot.pipeline.router import (
+    ProviderChoice,
+    ProviderExecution,
+    ProviderRegistry,
+    SearchContext,
+    SearchPlan,
+    SearchRouter,
+    SearchRun,
+    build_plan,
+    build_search_context,
 )
 from sourceroot.pipeline.retrieve import (
     QueryTrace,
@@ -80,6 +112,9 @@ __all__ = [
     "ExpansionTrace",
     "ProvenanceLink",
     "ProviderTrace",
+    "ProviderChoice",
+    "ProviderExecution",
+    "ProviderRegistry",
     "Query",
     "QueryPurpose",
     "QueryTrace",
@@ -89,20 +124,41 @@ __all__ = [
     "RetrievalTrace",
     "SourceRetrievalRun",
     "SourceRetrievalTrace",
+    "build_plan",
     "build_queries",
+    "build_search_context",
+    "build_topic_queries",
     "build_web_queries",
     "content_terms",
     "dedupe_candidates",
     "dedupe_with_index",
     "expand_candidates",
+    "federated_search",
+    "FederatedCounts",
+    "FederatedSearchResult",
+    "InspectedParent",
     "number_variants",
     "prescreen",
+    "ProvenanceEdge",
+    "ProvenanceGraph",
+    "provenance_graph",
+    "build_provenance_graph",
+    "SourceNode",
+    "ClaimEvidenceComparison",
+    "SourceComparison",
+    "compare_claim",
+    "select_candidates",
     "provenance_parent_counts",
     "rank_candidates",
     "retrieve_candidates",
     "retrieve_candidates_with_trace",
+    "queries_for_route",
     "retrieve_sources",
     "retrieve_sources_with_trace",
     "run_provider",
+    "SearchContext",
+    "SearchPlan",
+    "SearchRouter",
+    "SearchRun",
     "select_source_links",
 ]

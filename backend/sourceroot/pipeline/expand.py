@@ -201,7 +201,7 @@ def provenance_parent_counts(links: list[ProvenanceLink]) -> dict[str, int]:
 
 def expand_candidates(
     parents: list[RetrievalCandidate],
-    target: ClaimTarget,
+    target: ClaimTarget | None,
     *,
     reference_provider: ReferenceProvider | None = None,
     link_discoverer: LinkDiscoverer | None = None,
@@ -213,7 +213,8 @@ def expand_candidates(
 
     Scholarly parents (have an external_id) use the structured reference relation
     when a `reference_provider` is given; referenced works are prescreened against
-    the target and the best `max_children_per_parent` kept. Non-PDF web parents use
+    the target and the best `max_children_per_parent` kept. Without a target the
+    provider's order is kept and no number is invented. Non-PDF web parents use
     HTML link discovery when a `link_discoverer` is given. Children are returned,
     never inspected: the loop runs over `parents` only, and max_depth > 1 is refused.
     """
@@ -249,11 +250,16 @@ def expand_candidates(
             except SearchError as exc:
                 trace.errors.append(f"{parent.document.canonical_key}: references {exc.label}: {exc}"[:200])
                 refs = []
-            scored = sorted(
-                (prescreen(r, target) for r in refs),
-                key=lambda c: (-c.score, c.rank_in_provider, c.document.canonical_key),
-            )
-            for i, ref in enumerate(scored[:max_children_per_parent], start=1):
+            if target is None:
+                # No statistic to score against. Keep the provider's order.
+                # Do not invent a numeric target.
+                ordered = list(refs)
+            else:
+                ordered = sorted(
+                    (prescreen(r, target) for r in refs),
+                    key=lambda c: (-c.score, c.rank_in_provider, c.document.canonical_key),
+                )
+            for i, ref in enumerate(ordered[:max_children_per_parent], start=1):
                 add_child(parent, _mark_child(ref, i), "references", "openalex_referenced_works",
                           f"{parent.external_id} referenced_works -> {ref.external_id}")
             continue
