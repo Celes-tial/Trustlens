@@ -23,6 +23,7 @@ from sourceroot.services.llm import (
 )
 from sourceroot.services.fetch import Fetcher, FetchResult, StreamTransport, TransportError, sniff_type
 from sourceroot.services.linkdiscovery import LinkDiscoverer, LinkDiscoveryResult
+from sourceroot.services.crossref import CrossrefClient
 from sourceroot.services.openalex import OpenAlexClient
 from sourceroot.services.search import (
     CandidateKind,
@@ -63,6 +64,7 @@ __all__ = [
     "LLMTimeoutError",
     "LLMUnavailableError",
     "OllamaClient",
+    "CrossrefClient",
     "OpenAlexClient",
     "SearchError",
     "SearchHTTPError",

@@ -168,6 +168,29 @@ def test_acquisition_env_overrides_and_user_agent_contact():
     assert load_settings(env={"OPENALEX_MAILTO": "me@example.org"}).fetch_contact == "me@example.org"
 
 
+def test_crossref_defaults_and_bounds():
+    s = load_settings(env={})
+    assert s.crossref_base_url == "https://api.crossref.org"
+    assert s.crossref_timeout_s == 20.0
+    assert s.crossref_max_results == 20
+    assert s.crossref_contact_email is None
+    overridden = load_settings(env={
+        "CROSSREF_BASE_URL": "https://crossref.test/",
+        "CROSSREF_TIMEOUT": "8",
+        "CROSSREF_MAX_RESULTS": "5",
+        "CROSSREF_CONTACT_EMAIL": "dev@example.org",
+    })
+    assert overridden.crossref_base_url == "https://crossref.test"
+    assert overridden.crossref_timeout_s == 8.0
+    assert overridden.crossref_max_results == 5
+    assert overridden.crossref_contact_email == "dev@example.org"
+    assert load_settings(env={"CROSSREF_CONTACT_EMAIL": "  "}).crossref_contact_email is None
+    with pytest.raises(ConfigError, match="CROSSREF_TIMEOUT"):
+        load_settings(env={"CROSSREF_TIMEOUT": "0"})
+    with pytest.raises(ConfigError, match="CROSSREF_MAX_RESULTS"):
+        load_settings(env={"CROSSREF_MAX_RESULTS": "500"})
+
+
 def test_video_limits_default_and_reject_extremes():
     s = load_settings(env={})
     assert s.video_max_bytes == 52_428_800

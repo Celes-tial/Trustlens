@@ -184,6 +184,11 @@ def _merge(keep: RetrievalCandidate, other: RetrievalCandidate) -> RetrievalCand
     abstract = keep.abstract
     if other.abstract and (not abstract or len(other.abstract) > len(abstract)):
         abstract = other.abstract
+    found_by: list[str] = []
+    for name in (*(keep.found_by or [keep.provider]), *(other.found_by or [other.provider])):
+        if name not in found_by:
+            found_by.append(name)
+    reference_count = keep.reference_count if keep.reference_count is not None else other.reference_count
     return keep.model_copy(
         update={
             "document": doc,
@@ -194,6 +199,8 @@ def _merge(keep: RetrievalCandidate, other: RetrievalCandidate) -> RetrievalCand
             "abstract": abstract,
             "source_name": keep.source_name or other.source_name,
             "linked_from_secondary": keep.linked_from_secondary or other.linked_from_secondary,
+            "found_by": found_by,
+            "reference_count": reference_count,
         }
     )
 

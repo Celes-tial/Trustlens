@@ -31,6 +31,7 @@ backend/
       search.py            # SearchProvider protocol, typed SearchError hierarchy, shared httpx GET,
                            #   candidate kind hint (scholarly/report/article/pdf/organization_page)
       openalex.py          # OpenAlexClient — the ONLY place that speaks HTTP to OpenAlex (+ referenced_works)
+      crossref.py          # CrossrefClient — the ONLY place that speaks HTTP to Crossref (not wired into combined search)
       searxng.py           # SearXNGClient — the ONLY place that speaks HTTP to SearXNG
       urlsafe.py           # SSRF-safe validate_url (schemes, credentials, private/loopback/link-local,
                            #   DNS-resolved addresses) + canonical_url dedupe key; reused by the next fetcher
@@ -101,6 +102,18 @@ this layer does not open its own HTTP client. Image and video adapters record UR
 not fetch them. ffprobe/ffmpeg are optional; without them a video is rejected
 instead of given a made-up transcript.
 
+## Atomic claims (stops before search)
+
+```
+ExtractedContent ─► ClaimSegmenter ─► 0..N AtomicClaim
+```
+
+The segmenter proposes spans and language fields. A span that is not copied from
+the content is dropped. Numbers are parsed only by `numbers.py`. A statistical
+claim also carries the existing single-target `Claim` when that parse succeeds.
+`extract_claim()` is unchanged and still handles one statistical sentence.
+Search is not run here.
+
 ## Extraction architecture (do not invert this)
 
 ```
@@ -145,6 +158,17 @@ provider. No existing contract field changed.
 
 OpenAlex needs no API key. `OPENALEX_MAILTO` opts into the polite pool;
 `OPENALEX_API_KEY` is optional. See `.env.example`.
+
+## Crossref provider (not combined search)
+
+`CrossrefClient` implements the same `SearchProvider` interface. `search` queries
+`/works`; `lookup_doi` resolves one DOI at `/works/{doi}`. Both return ordinary
+`RetrievalCandidate`s (`provider="crossref"`, `found_by=["crossref"]`). DOI text
+goes through `normalize_doi`, so `10.1186/…`, `doi:10.1186/…`, and
+`https://doi.org/10.1186/…` share one canonical key with an OpenAlex hit.
+`dedupe_candidates` keeps that as one source and records both providers on
+`found_by`. `retrieve_sources` does not call Crossref. There is no SearchRouter.
+`CROSSREF_CONTACT_EMAIL` is optional and is not a secret.
 
 ## Combined source retrieval + depth-1 provenance (stops at source discovery)
 

@@ -3,9 +3,9 @@ and the provider-neutral candidate-kind hint.
 
 Deliberately tiny. A provider turns ONE query string into SourceRoot
 `RetrievalCandidate`s; everything provider-specific (HTTP, auth, response
-shapes) lives inside the provider module. Two implementations exist:
-OpenAlex (scholarly) and SearXNG (general web). Both implement `SearchProvider`;
-no plugin machinery.
+shapes) lives inside the provider module. Implementations: OpenAlex and
+Crossref (scholarly) and SearXNG (general web). Each implements `SearchProvider`;
+no plugin machinery. Crossref is not invoked by the combined source pipeline.
 
 Infrastructure problems raise `SearchError` subclasses. They are never
 converted into fabricated or empty "successful" results by the provider itself;
@@ -158,7 +158,7 @@ def classify_candidate(candidate: RetrievalCandidate) -> CandidateKind:
     """Derived from normalized metadata only. Order matters; first match wins.
     "scholarly" means 'has a DOI or came from a scholarly index', not 'is the study'."""
     doc = candidate.document
-    if doc.doi or candidate.provider in ("openalex", "semantic_scholar"):
+    if doc.doi or candidate.provider in ("openalex", "semantic_scholar", "crossref"):
         return "scholarly"
     if is_pdf_url(doc.url) or is_pdf_url(doc.oa_url):
         return "pdf"

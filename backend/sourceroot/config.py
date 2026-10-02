@@ -44,6 +44,12 @@ class Settings:
     openalex_api_key: str | None = None
     openalex_mailto: str | None = None
     openalex_timeout_s: float = 20.0
+    # Crossref (services/crossref.py). Complements OpenAlex; it is not called
+    # unless a caller injects CrossrefClient. Contact email opts into the polite pool.
+    crossref_base_url: str = "https://api.crossref.org"
+    crossref_timeout_s: float = 20.0
+    crossref_max_results: int = 20
+    crossref_contact_email: str | None = None
     # Per-query result cap before deduplication (v1: 5-10 is enough).
     retrieval_per_query_limit: int = 8
     retrieval_max_queries: int = 5
@@ -189,6 +195,13 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     if not 1.0 <= video_frame_timeout <= 120.0:
         raise ConfigError("VIDEO_FRAME_TIMEOUT_S must be between 1 and 120")
 
+    crossref_timeout = _get_float(e, "CROSSREF_TIMEOUT", 20.0)
+    if not 1.0 <= crossref_timeout <= 120.0:
+        raise ConfigError("CROSSREF_TIMEOUT must be between 1 and 120")
+    crossref_max_results = _get_int(e, "CROSSREF_MAX_RESULTS", 20)
+    if not 1 <= crossref_max_results <= 100:
+        raise ConfigError("CROSSREF_MAX_RESULTS must be between 1 and 100")
+
     return Settings(
         llm_backend=backend,
         ollama_base_url=e.get("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/"),
@@ -203,6 +216,11 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         openalex_api_key=e.get("OPENALEX_API_KEY", "").strip() or None,
         openalex_mailto=e.get("OPENALEX_MAILTO", "").strip() or None,
         openalex_timeout_s=_get_float(e, "OPENALEX_TIMEOUT_S", 20.0),
+        crossref_base_url=e.get("CROSSREF_BASE_URL", "https://api.crossref.org").strip().rstrip("/")
+        or "https://api.crossref.org",
+        crossref_timeout_s=crossref_timeout,
+        crossref_max_results=crossref_max_results,
+        crossref_contact_email=e.get("CROSSREF_CONTACT_EMAIL", "").strip() or None,
         retrieval_per_query_limit=per_query,
         retrieval_max_queries=max_queries,
         web_search_provider=web_provider,
