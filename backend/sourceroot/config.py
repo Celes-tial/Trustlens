@@ -76,6 +76,14 @@ class Settings:
     parse_timeout_s: float = 60.0
     parse_in_subprocess: bool = True
 
+    # Video input (inputs/video.py). Probe and frame extraction stay bounded.
+    # These are demo-sized caps, not a media-platform limit.
+    video_max_bytes: int = 52_428_800          # 50 MB
+    video_max_duration_s: float = 180.0        # 3 minutes
+    video_max_keyframes: int = 5
+    video_probe_timeout_s: float = 15.0
+    video_frame_timeout_s: float = 20.0
+
     @property
     def user_agent(self) -> str:
         base = "SourceRoot/0.1 academic-capstone"
@@ -165,6 +173,22 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     if parse_subprocess_raw not in ("true", "false", "1", "0", "yes", "no", ""):
         raise ConfigError("PARSE_IN_SUBPROCESS must be true or false")
 
+    video_max_bytes = _get_int(e, "VIDEO_MAX_BYTES", 52_428_800)
+    if not 1_000_000 <= video_max_bytes <= 209_715_200:
+        raise ConfigError("VIDEO_MAX_BYTES must be between 1000000 and 209715200 (200 MB)")
+    video_max_duration = _get_float(e, "VIDEO_MAX_DURATION_S", 180.0)
+    if not 1.0 <= video_max_duration <= 3600.0:
+        raise ConfigError("VIDEO_MAX_DURATION_S must be between 1 and 3600")
+    video_max_keyframes = _get_int(e, "VIDEO_MAX_KEYFRAMES", 5)
+    if not 1 <= video_max_keyframes <= 8:
+        raise ConfigError("VIDEO_MAX_KEYFRAMES must be between 1 and 8")
+    video_probe_timeout = _get_float(e, "VIDEO_PROBE_TIMEOUT_S", 15.0)
+    video_frame_timeout = _get_float(e, "VIDEO_FRAME_TIMEOUT_S", 20.0)
+    if not 1.0 <= video_probe_timeout <= 120.0:
+        raise ConfigError("VIDEO_PROBE_TIMEOUT_S must be between 1 and 120")
+    if not 1.0 <= video_frame_timeout <= 120.0:
+        raise ConfigError("VIDEO_FRAME_TIMEOUT_S must be between 1 and 120")
+
     return Settings(
         llm_backend=backend,
         ollama_base_url=e.get("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/"),
@@ -199,4 +223,9 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         blob_dir=e.get("BLOB_DIR", "data/blobs").strip() or "data/blobs",
         parse_timeout_s=parse_timeout,
         parse_in_subprocess=parse_subprocess_raw in ("true", "1", "yes", ""),
+        video_max_bytes=video_max_bytes,
+        video_max_duration_s=video_max_duration,
+        video_max_keyframes=video_max_keyframes,
+        video_probe_timeout_s=video_probe_timeout,
+        video_frame_timeout_s=video_frame_timeout,
     )

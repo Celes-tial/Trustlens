@@ -83,6 +83,24 @@ backend/
   data/blobs/                      # runtime, git-ignored: <sha256>.pdf / <sha256>.html
 ```
 
+## Input processing (stops before claim extraction)
+
+```
+InputArtifact ─► InputAdapter ─► ExtractedContent
+   text            TextInputAdapter     exact submitted string
+   url             UrlInputAdapter      existing Fetcher + parse()
+   document        DocumentInputAdapter existing PDF/HTML parsers
+   image           ImageInputAdapter    Pillow decode, hashes, injected OCR/QR
+   video           VideoInputAdapter    container sniff, injected probe/frames/transcript
+```
+
+`ExtractedContent.document` is the existing `ParsedDocument` (pages, sections,
+tables, captions). There is no third passage type and no claim extraction here.
+URL safety, redirects, sniffing, and the blob store are the acquisition stack;
+this layer does not open its own HTTP client. Image and video adapters record URLs found in OCR, QR, or a transcript and do
+not fetch them. ffprobe/ffmpeg are optional; without them a video is rejected
+instead of given a made-up transcript.
+
 ## Extraction architecture (do not invert this)
 
 ```

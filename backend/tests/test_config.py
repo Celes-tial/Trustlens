@@ -168,6 +168,29 @@ def test_acquisition_env_overrides_and_user_agent_contact():
     assert load_settings(env={"OPENALEX_MAILTO": "me@example.org"}).fetch_contact == "me@example.org"
 
 
+def test_video_limits_default_and_reject_extremes():
+    s = load_settings(env={})
+    assert s.video_max_bytes == 52_428_800
+    assert s.video_max_duration_s == 180.0
+    assert s.video_max_keyframes == 5
+    assert s.video_probe_timeout_s == 15.0
+    assert s.video_frame_timeout_s == 20.0
+    overridden = load_settings(env={
+        "VIDEO_MAX_BYTES": "8000000",
+        "VIDEO_MAX_DURATION_S": "30",
+        "VIDEO_MAX_KEYFRAMES": "3",
+        "VIDEO_PROBE_TIMEOUT_S": "5",
+        "VIDEO_FRAME_TIMEOUT_S": "8",
+    })
+    assert overridden.video_max_bytes == 8_000_000
+    assert overridden.video_max_duration_s == 30.0
+    assert overridden.video_max_keyframes == 3
+    with pytest.raises(ConfigError, match="VIDEO_MAX_BYTES"):
+        load_settings(env={"VIDEO_MAX_BYTES": "10"})
+    with pytest.raises(ConfigError, match="VIDEO_MAX_KEYFRAMES"):
+        load_settings(env={"VIDEO_MAX_KEYFRAMES": "20"})
+
+
 def test_acquisition_bounds_are_enforced():
     with pytest.raises(ConfigError, match="MAX_DOCUMENT_BYTES"):
         load_settings(env={"MAX_DOCUMENT_BYTES": "999"})

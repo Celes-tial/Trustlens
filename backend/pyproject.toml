@@ -14,6 +14,9 @@ dependencies = [
     "pdfplumber>=0.11",
     "beautifulsoup4>=4.12",
     "readability-lxml>=0.8",
+    # Image input (sourceroot/inputs/image.py): decode, metadata, EXIF, dHash.
+    # OCR and QR stay behind interfaces; no vision model or cloud SDK.
+    "pillow>=11.0",
 ]
 
 # Test-only dependencies. Installed by `uv sync` by default; kept out of the
