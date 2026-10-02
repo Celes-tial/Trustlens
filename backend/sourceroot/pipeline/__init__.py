@@ -47,6 +47,17 @@ from sourceroot.pipeline.provenance import (
     build_provenance_graph,
     provenance_graph,
 )
+from sourceroot.pipeline.intelligence import (
+    OriginCluster,
+    SourceIntelligence,
+    SourceIntelligenceSummary,
+    analyze_source_independence,
+)
+from sourceroot.pipeline.stance import (
+    EvidenceStance,
+    StanceAnalysisResult,
+    classify_evidence,
+)
 from sourceroot.pipeline.compare import (
     ClaimEvidenceComparison,
     SourceComparison,
@@ -147,6 +158,13 @@ __all__ = [
     "ClaimEvidenceComparison",
     "SourceComparison",
     "compare_claim",
+    "EvidenceStance",
+    "StanceAnalysisResult",
+    "classify_evidence",
+    "OriginCluster",
+    "SourceIntelligence",
+    "SourceIntelligenceSummary",
+    "analyze_source_independence",
     "select_candidates",
     "provenance_parent_counts",
     "rank_candidates",

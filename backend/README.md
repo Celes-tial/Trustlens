@@ -44,6 +44,8 @@ backend/
       federated.py         # federated_search: router results → existing depth-1 expansion → final rank
       provenance.py        # ProvenanceGraph: source nodes and directed edges; no network, no new discovery
       compare.py           # claim → bounded candidates → acquire → parse → localize; no verdict
+      stance.py            # evidence stance for one grounded passage; not a claim verdict
+      intelligence.py      # source dependence and origin clusters; not a verdict or a quality score
       retrieve.py          # dedupe (DOI > canonical URL > id > title) -> prescreen -> rank; run_provider
       expand.py            # depth-1 explicit references/links -> child candidates + ProvenanceLink
       sources.py           # retrieve_sources_with_trace: OpenAlex + web -> merge -> rank -> expand once
@@ -224,6 +226,35 @@ uses numeric-first localization. A claim with no number is matched by shared
 terms only, and those passages are not treated as confirmed evidence. Fetch
 and parse failures are recorded per source and do not stop the others. The
 result has no verdict and does not relabel a passage as confirmed or mismatched.
+
+## Evidence stance (one passage, not a verdict)
+
+`classify_evidence` labels how one exact passage relates to one atomic claim:
+`supports`, `contradicts`, `repeats`, `contextual`, or `neutral`. Confidence is
+how sure the classifier is about that label. It is not the probability that the
+claim is true. Only passages Phase 10 accepted as evidence are classified, plus
+a passage whose number addresses the same metric but does not match. Term
+overlap, failed fetches, and failed parses are skipped. `numbers.py` decides
+whether two figures are equivalent; the model cannot call unequal figures
+support. A missing exact quote cannot be called support. An article that
+attributes a figure to the FAO can be `repeats` while the report's own sentence
+is `supports`. Passages and sources stay separate. There is no overall true or
+false. The existing Ollama client is used, with one repair attempt. A
+provenance graph may be read as context and is not modified.
+
+## Source intelligence (independence, not a verdict)
+
+`analyze_source_independence` reads the provenance graph and the stance
+labels already produced. It does not search or fetch. `found_by` is which
+indexes returned a document; it is not an independence count. No discovered
+link means `unknown`, not `independent`. A source is `independent` only when
+its own passage states the measurement and nothing in the graph derives that
+passage from another source in the set. Reposts, syndication, derivation, and
+a repeats stance aimed at a known source are dependence. A bare `links_to`
+edge is not. Origin cluster ids are stable. `primary_evidence` means likely
+primary evidence for this claim, not a confirmed original source. Support and
+contradiction tallies stay separate from how many of those origins are
+independent. There is no investigation verdict and no credibility score.
 
 ## Combined source retrieval + depth-1 provenance (stops at source discovery)
 
