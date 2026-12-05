@@ -1,0 +1,13 @@
+.DS_Store
+.run/
+backups/
+searxng/
+.env
+.venv/
+.ocr-venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/data/
+node_modules/
+# kept out on purpose: secrets, local virtualenvs, downloaded pages, logs

@@ -1,0 +1,195 @@
+*, *::before, *::after { box-sizing: border-box; }
+/* TrustLens theme (from Akua's unified app, 2026-11-13): blue on a pale page, light, dark and system modes.
+   The mode is chosen in Settings (System / Light / Dark) and stored per browser; System follows the device. */
+:root {
+  --blue: #1747c8;
+  --blue-600: #123aa6;
+  --blue-50: #eef4ff;
+  --blue-100: #dbe7fd;
+  --on-blue: #ffffff;
+  --ink: #0f1c3f;
+  --ink-2: #3b4863;
+  --muted: #6b7792;
+  --line: #e4e9f2;
+  --card: #ffffff;
+  --page: #f6f9fe;
+  --green: #16a34a; --green-bg: #e7f7ee; --green-line: #bfe8cf; --green-ink: #0f7a37;
+  --red: #dc2640; --red-bg: #fdecef; --red-line: #f7c9d1; --red-ink: #9b2b3c;
+  --amber: #e08a0b; --amber-bg: #fff4e2; --amber-line: #f7dcaa; --amber-ink: #8a5300;
+  --gray-bg: #f0f3f8;
+  --mark: #fff0a8;
+  --btn-off: #a9b8dc;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(16, 36, 94, .04), 0 4px 16px rgba(16, 36, 94, .05);
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --blue: #6c93ff; --blue-600: #86a6ff; --blue-50: #172346; --blue-100: #1f3166; --on-blue: #08122d;
+  --ink: #e8edfb; --ink-2: #b4bfd8; --muted: #8b97b3; --line: #243052;
+  --card: #111a33; --page: #0a1226;
+  --green: #34c26a; --green-bg: #0f2b1d; --green-line: #1d5a38; --green-ink: #6fe0a0;
+  --red: #ff6b82; --red-bg: #33141c; --red-line: #6a2433; --red-ink: #ffa0b0;
+  --amber: #f0a43a; --amber-bg: #33260f; --amber-line: #6a4b17; --amber-ink: #f6c777;
+  --gray-bg: #1a2442; --mark: #5e4f0d; --btn-off: #2c3a66;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --blue: #6c93ff; --blue-600: #86a6ff; --blue-50: #172346; --blue-100: #1f3166; --on-blue: #08122d;
+    --ink: #e8edfb; --ink-2: #b4bfd8; --muted: #8b97b3; --line: #243052;
+    --card: #111a33; --page: #0a1226;
+    --green: #34c26a; --green-bg: #0f2b1d; --green-line: #1d5a38; --green-ink: #6fe0a0;
+    --red: #ff6b82; --red-bg: #33141c; --red-line: #6a2433; --red-ink: #ffa0b0;
+    --amber: #f0a43a; --amber-bg: #33260f; --amber-line: #6a4b17; --amber-ink: #f6c777;
+    --gray-bg: #1a2442; --mark: #5e4f0d; --btn-off: #2c3a66;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
+    color-scheme: dark;
+  }
+}
+
+/* Names used by the sign-in page, mapped onto the shared theme */
+:root {
+  --btn: var(--blue); --btn-hover: var(--blue-600); --on-btn: var(--on-blue);
+  --stage: var(--page); --frame: var(--ink); --ring: var(--line);
+  --accent: var(--blue); --mint: var(--green);
+  --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+html, body { height: 100%; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--stage); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--blue); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--blue-100); outline-offset: 1px; }
+
+.stage { min-height: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 28px 16px; }
+.switch { display: inline-flex; padding: 4px; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.switch button { border: 0; background: transparent; padding: 8px 18px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.switch button[aria-selected="true"] { background: var(--blue); color: var(--on-blue); }
+
+.phone {
+  width: 100%; max-width: 400px; height: min(820px, calc(100vh - 110px)); min-height: 640px;
+  background: var(--page); border: 3px solid var(--frame); border-radius: 46px;
+  box-shadow: 0 0 0 8px var(--ring), 0 30px 80px rgba(20,50,120,.22);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.statusbar { display: flex; justify-content: space-between; padding: 14px 30px 6px; font-size: 14px; font-weight: 600; background: var(--page); }
+.icons { display: flex; align-items: center; gap: 6px; }
+.scroll { flex: 1; overflow-y: auto; padding: 8px 22px 24px; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.screen { animation: rise .28s ease; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .screen { animation: none; } }
+
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; letter-spacing: -.01em; padding: 10px 0 18px; }
+.brand svg { color: var(--blue); }
+
+/* sample verdict card: shows what the app does before the person signs in */
+.sample { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); margin-bottom: 22px; }
+.sample .tag { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sample q { display: block; quotes: "\201C" "\201D"; font-size: 14px; line-height: 1.45; margin: 6px 0 12px; color: var(--ink); }
+.sample .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; border-radius: 999px; padding: 4px 10px; }
+.pill.ok { background: var(--green-bg); color: var(--green-ink); }
+.pill.warn { background: var(--amber-bg); color: var(--amber-ink); }
+.pill i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.sample small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+h1 { font-size: 26px; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 8px; text-wrap: balance; }
+.lede { color: var(--ink-2); font-size: 14px; line-height: 1.55; margin: 0 0 22px; }
+
+form { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field label, .label-row label { font-size: 13px; font-weight: 600; }
+.label-row { display: flex; justify-content: space-between; align-items: baseline; }
+.label-row a { font-size: 12px; }
+.control { position: relative; display: flex; }
+.input { width: 100%; height: 50px; border: 1.5px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--card); font-size: 15px; outline: 0; transition: border-color .15s, box-shadow .15s; }
+.input::placeholder { color: var(--muted); opacity: .8; }
+.input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-100); }
+.field.bad .input { border-color: var(--red); }
+.field.bad .input:focus { box-shadow: 0 0 0 3px var(--red-bg); }
+.control .input { padding-right: 62px; }
+.reveal { position: absolute; right: 6px; top: 6px; height: 38px; padding: 0 10px; border: 0; background: transparent; color: var(--blue); font-weight: 600; font-size: 13px; border-radius: 8px; }
+.reveal:hover { background: var(--blue-50); }
+.err { font-size: 12.5px; color: var(--red); min-height: 0; display: none; line-height: 1.4; }
+.field.bad .err { display: block; }
+
+.meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 2px; }
+.meter span { height: 4px; border-radius: 2px; background: var(--line); transition: background .2s; }
+.meter[data-s="1"] span:nth-child(-n+1) { background: var(--red); }
+.meter[data-s="2"] span:nth-child(-n+2) { background: var(--amber); }
+.meter[data-s="3"] span:nth-child(-n+3) { background: var(--green); }
+.meter[data-s="4"] span { background: var(--green); }
+.hint { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+.hint b { font-weight: 600; color: var(--ink-2); }
+
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.check input { appearance: none; width: 20px; height: 20px; flex: none; margin: 0; border: 1.5px solid var(--line); border-radius: 6px; background: var(--card); display: grid; place-items: center; }
+.check input:checked { background: var(--blue); border-color: var(--blue); }
+.check input:checked::after { content: ""; width: 9px; height: 5px; border-left: 2px solid var(--on-blue); border-bottom: 2px solid var(--on-blue); transform: rotate(-45deg) translate(1px,-1px); }
+.field.bad .check input { border-color: var(--red); }
+
+.btn { width: 100%; height: 50px; border-radius: 12px; border: 1.5px solid var(--blue); background: var(--blue); color: var(--on-blue); font-weight: 600; font-size: 15px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background .15s, transform .05s; }
+.btn:hover { background: var(--blue-600); }
+.btn:active { transform: scale(.99); }
+.btn:disabled { background: var(--btn-off); border-color: var(--btn-off); cursor: wait; }
+.btn.secondary { background: var(--card); color: var(--blue); border-color: var(--line); }
+.btn.secondary:hover { background: var(--blue-50); border-color: var(--blue-100); }
+.spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: sp .7s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2s; } }
+
+.swap { text-align: center; font-size: 14px; color: var(--ink-2); margin: 22px 0 0; }
+.note { font-size: 12px; color: var(--muted); text-align: center; line-height: 1.5; margin: 14px 0 0; }
+.notice { background: var(--blue-50); border: 1px solid var(--blue-100); color: var(--ink-2); border-radius: 10px; padding: 10px 12px; font-size: 13px; line-height: 1.45; display: none; }
+.notice.on { display: block; }
+
+.done { text-align: center; padding-top: 56px; }
+.badge { width: 76px; height: 76px; border-radius: 50%; background: var(--green-bg); color: var(--green); display: grid; place-items: center; margin: 0 auto 22px; }
+.done .btn { margin-top: 26px; }
+
+@media (max-width: 480px) {
+  .stage { padding: 12px 0 0; gap: 12px; }
+  .phone { max-width: none; border: 0; border-radius: 0; box-shadow: none; height: calc(100vh - 64px); height: calc(100dvh - 64px); min-height: 0; flex: 1; }
+  .statusbar { display: none; }
+}
+
+/* ================= Responsive layout: no device frame ================= */
+body {
+  background: var(--page);
+}
+
+.phone { container-type: inline-size; container-name: shell; position: static; }
+.phone::before, .statusbar { display: none; }
+
+/* Phones and foldables: the form fills the screen */
+.stage { padding: calc(12px + env(safe-area-inset-top)) 0 0; gap: 12px; }
+.phone { max-width: none; border: 0; border-radius: 0; box-shadow: none; background: transparent; flex: 1; min-height: 0;
+  height: calc(100vh - 64px); height: calc(100dvh - 64px - env(safe-area-inset-top)); }
+.scroll { padding-left: calc(22px + env(safe-area-inset-left)); padding-right: calc(22px + env(safe-area-inset-right)); padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+@media (max-height: 480px) and (orientation: landscape) { .stage { padding-top: 8px; gap: 8px; } .sample { display: none; } }
+
+/* Tablets, laptops and desktops: a clean centred sign-in card, no device frame */
+@media (min-width: 600px) {
+  .stage { justify-content: center; padding: 40px 24px; gap: 22px; min-height: 100vh; min-height: 100dvh; }
+  .phone { flex: none; width: 100%; max-width: 480px; height: auto; min-height: 0; background: var(--card); border-radius: 32px; box-shadow: var(--shadow), 0 24px 60px rgba(40, 90, 110, .14); overflow: visible; }
+  .scroll { overflow: visible; padding: 34px 38px 38px; }
+  h1 { font-size: 30px; }
+  .sample { background: var(--page); box-shadow: none; }
+  .input { background: var(--page); }
+}
+@container shell (max-width: 330px) { h1 { font-size: 22px; } .scroll { padding-left: 14px; padding-right: 14px; } }
+
+@media (horizontal-viewport-segments: 2) {
+  .stage { display: block; padding: 12px 0 0; }
+  .switch { margin: 0 auto 12px; display: flex; width: max-content; max-width: env(viewport-segment-width 0 0, 100%); }
+  .phone { width: env(viewport-segment-width 0 0, 100%); max-width: none; border-radius: 0; box-shadow: none; background: transparent; }
+  .scroll { padding: 8px 22px 24px; overflow-y: auto; }
+}
+@media (vertical-viewport-segments: 2) { .phone { height: calc(env(viewport-segment-height 0 0, 100dvh) - 64px); } }
+@media (pointer: coarse) { .switch button { min-height: 40px; } .reveal { min-height: 40px; } }
+
