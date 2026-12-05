@@ -9,7 +9,11 @@ sources are independent and what the verdict is.
 
 ### Watch the demo (2 minutes)
 
-[![TrustLens demo video: click to play](docs/media/trustlens-demo-poster.jpg)](docs/media/trustlens-demo.mp4)
+
+
+https://github.com/user-attachments/assets/7327ec8a-1ae8-4285-866a-8d835c3413f2
+
+
 
 *Click the picture to play the video. It shows a claim being checked, from upload to verdict, the assistant and the account pages.*
 
