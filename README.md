@@ -7,6 +7,12 @@ evidence, checks whether the sources are independent, and writes a report you ca
 **The language model only reads language. It never decides true or false.** Fixed rules decide which
 sources are independent and what the verdict is.
 
+### Watch the demo (2 minutes)
+
+[![TrustLens demo video: click to play](docs/media/trustlens-demo-poster.jpg)](docs/media/trustlens-demo.mp4)
+
+*Click the picture to play the video. It shows a claim being checked, from upload to verdict, the assistant and the account pages.*
+
 ---
 
 ## Contents
