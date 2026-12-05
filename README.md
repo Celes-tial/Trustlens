@@ -9,13 +9,9 @@ sources are independent and what the verdict is.
 
 ### Watch the demo (2 minutes)
 
-
-
 https://github.com/user-attachments/assets/7327ec8a-1ae8-4285-866a-8d835c3413f2
 
-
-
-*Click the picture to play the video. It shows a claim being checked, from upload to verdict, the assistant and the account pages.*
+*Press play to watch. The video shows a claim being checked, from upload to verdict, the assistant and the account pages.*
 
 ---
 
