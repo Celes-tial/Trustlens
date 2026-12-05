@@ -1,0 +1,6691 @@
+{
+  "authentication": {
+    "cross_user_status": 404,
+    "forbidden_status_used": false,
+    "header": "Authorization",
+    "protected_routes": [
+      "POST /api/investigations",
+      "GET /api/investigations",
+      "GET /api/investigations/{investigation_id}",
+      "GET /api/investigations/{investigation_id}/report",
+      "DELETE /api/investigations/{investigation_id}",
+      "DELETE /api/investigations",
+      "POST /api/chat",
+      "GET /api/chat/conversations",
+      "GET /api/chat/conversations/{conversation_id}",
+      "GET /api/chat/investigations/{investigation_id}/card"
+    ],
+    "public_routes": [
+      "GET /api/health",
+      "GET /api/ready",
+      "GET /openapi.json"
+    ],
+    "scheme": "Bearer",
+    "token": "Supabase Auth access token (JWT)",
+    "unauthenticated_status": 401,
+    "verification_unavailable_status": 503
+  },
+  "contract_version": "1",
+  "emitted_stage_codes": {
+    "ANALYZING_SOURCES": [
+      "SOURCES_ANALYZED",
+      "SOURCE_INTELLIGENCE_FAILED"
+    ],
+    "ANALYZING_STANCE": [
+      "STANCE_CLASSIFIED",
+      "STANCE_CLIENT_MISSING",
+      "STANCE_FAILED"
+    ],
+    "APPLYING_VERDICT": [
+      "VERDICT_APPLIED"
+    ],
+    "BUILDING_REPORT": [
+      "REPORT_BUILT"
+    ],
+    "COMPARING_EVIDENCE": [
+      "EVIDENCE_COMPARED",
+      "FETCHER_MISSING",
+      "COMPARE_FAILED"
+    ],
+    "COMPLETE": [
+      "COMPLETE",
+      "NO_CHECKABLE_CLAIMS"
+    ],
+    "EXTRACTING_CLAIMS": [
+      "CLAIMS_EXTRACTED",
+      "CLAIM_EXTRACTION_FAILED"
+    ],
+    "FAILED": [
+      "FAILED",
+      "INPUT_FAILED",
+      "CLAIM_EXTRACTION_FAILED",
+      "CLAIMS_FAILED",
+      "MEDIA_UNSUPPORTED",
+      "MEDIA_INVALID",
+      "MEDIA_TOOL_UNAVAILABLE",
+      "OCR_UNAVAILABLE",
+      "TRANSCRIPTION_UNAVAILABLE",
+      "CONTENT_NOT_ALLOWED",
+      "SOCIAL_CONTENT_NOT_RECOVERED",
+      "SOCIAL_PLATFORM_UNSUPPORTED",
+      "SECURITY_BLOCKED",
+      "QUEUE_UNAVAILABLE",
+      "WORKER_FAILED",
+      "JOB_TIMEOUT",
+      "WORKER_LOST"
+    ],
+    "PARTIAL": [
+      "PARTIAL",
+      "NO_CHECKABLE_CLAIMS"
+    ],
+    "RECEIVED": [
+      "RECEIVED"
+    ],
+    "SEARCHING_SOURCES": [
+      "SOURCES_SEARCHED",
+      "SEARCH_NOT_CONFIGURED",
+      "SEARCH_FAILED"
+    ],
+    "TRACING_SOURCES": [
+      "SOURCES_TRACED"
+    ],
+    "UNDERSTANDING_CONTENT": [
+      "CONTENT_EXTRACTED",
+      "INPUT_FAILED",
+      "MEDIA_UNSUPPORTED",
+      "MEDIA_INVALID",
+      "MEDIA_TOOL_UNAVAILABLE",
+      "OCR_UNAVAILABLE",
+      "TRANSCRIPTION_UNAVAILABLE",
+      "CONTENT_NOT_ALLOWED",
+      "SOCIAL_CONTENT_NOT_RECOVERED",
+      "SOCIAL_PLATFORM_UNSUPPORTED",
+      "SECURITY_BLOCKED"
+    ]
+  },
+  "enums": {
+    "chat_action": [
+      "OPEN_REPORT",
+      "SET_ACTIVE",
+      "EXPLAIN_REPORT",
+      "EXPLAIN_VERDICT",
+      "EXPLAIN_EVIDENCE",
+      "EXPLAIN_SOURCE_TRAIL",
+      "EXPLAIN_SECURITY",
+      "EXPLAIN_MEDIA_AUTHENTICITY",
+      "GET_INVESTIGATION_STATUS",
+      "OPEN_NEW_INVESTIGATION"
+    ],
+    "chat_block_type": [
+      "investigation_card",
+      "investigation_progress",
+      "history_results",
+      "report_summary",
+      "comparison_card",
+      "security_summary",
+      "media_authenticity_summary",
+      "navigation_action"
+    ],
+    "chat_client_action": [
+      "EXPLAIN_EVIDENCE",
+      "EXPLAIN_MEDIA_AUTHENTICITY",
+      "EXPLAIN_REPORT",
+      "EXPLAIN_SECURITY",
+      "EXPLAIN_SOURCE_TRAIL",
+      "EXPLAIN_VERDICT",
+      "GET_INVESTIGATION_STATUS",
+      "OPEN_REPORT",
+      "SET_ACTIVE"
+    ],
+    "chat_intent": [
+      "CREATE_INVESTIGATION",
+      "SEARCH_INVESTIGATIONS",
+      "LIST_RECENT_INVESTIGATIONS",
+      "GET_INVESTIGATION",
+      "GET_INVESTIGATION_STATUS",
+      "EXPLAIN_REPORT",
+      "EXPLAIN_VERDICT",
+      "EXPLAIN_EVIDENCE",
+      "EXPLAIN_SOURCE_TRAIL",
+      "EXPLAIN_SECURITY",
+      "EXPLAIN_MEDIA_AUTHENTICITY",
+      "COMPARE_INVESTIGATIONS",
+      "NAVIGATE_REPORT",
+      "TRUSTLENS_HELP",
+      "CLARIFY_INVESTIGATION",
+      "OUT_OF_SCOPE"
+    ],
+    "chat_tool": [
+      "create_investigation",
+      "get_investigation",
+      "get_investigation_status",
+      "get_report",
+      "search_investigations",
+      "list_recent_investigations",
+      "compare_investigations"
+    ],
+    "claim_status": [
+      "PENDING",
+      "RUNNING",
+      "COMPLETE",
+      "PARTIAL",
+      "FAILED"
+    ],
+    "input_type": [
+      "text",
+      "url",
+      "document",
+      "image",
+      "video"
+    ],
+    "investigation_status": [
+      "QUEUED",
+      "RUNNING",
+      "COMPLETE",
+      "PARTIAL",
+      "FAILED"
+    ],
+    "report_processing_status": [
+      "complete",
+      "partial",
+      "insufficient_data",
+      "failed"
+    ],
+    "stage": [
+      "RECEIVED",
+      "UNDERSTANDING_CONTENT",
+      "EXTRACTING_CLAIMS",
+      "SEARCHING_SOURCES",
+      "TRACING_SOURCES",
+      "RETRIEVING_DOCUMENTS",
+      "READING_DOCUMENTS",
+      "LOCATING_EVIDENCE",
+      "COMPARING_EVIDENCE",
+      "ANALYZING_STANCE",
+      "ANALYZING_SOURCES",
+      "APPLYING_VERDICT",
+      "BUILDING_REPORT",
+      "COMPLETE",
+      "PARTIAL",
+      "FAILED"
+    ],
+    "stage_event_status": [
+      "completed",
+      "failed",
+      "skipped"
+    ],
+    "terminal_statuses": [
+      "COMPLETE",
+      "PARTIAL",
+      "FAILED"
+    ],
+    "verdict_label": [
+      "SUPPORTED",
+      "CONTRADICTED",
+      "PARTIALLY_SUPPORTED",
+      "CONTEXT_CHANGED",
+      "FIGURE_MISMATCH",
+      "INSUFFICIENT_EVIDENCE"
+    ],
+    "verdict_status": [
+      "success",
+      "insufficient_input",
+      "failed"
+    ]
+  },
+  "failure_codes": [
+    "INPUT_FAILED",
+    "MEDIA_UNSUPPORTED",
+    "MEDIA_INVALID",
+    "MEDIA_TOOL_UNAVAILABLE",
+    "OCR_UNAVAILABLE",
+    "TRANSCRIPTION_UNAVAILABLE",
+    "CONTENT_NOT_ALLOWED",
+    "SOCIAL_CONTENT_NOT_RECOVERED",
+    "SOCIAL_PLATFORM_UNSUPPORTED",
+    "SECURITY_BLOCKED",
+    "CLAIM_EXTRACTION_FAILED",
+    "SEARCH_NOT_CONFIGURED",
+    "SEARCH_FAILED",
+    "FETCHER_MISSING",
+    "COMPARE_FAILED",
+    "STANCE_CLIENT_MISSING",
+    "STANCE_FAILED",
+    "STANCE_CLASSIFICATION_FAILED",
+    "SOURCE_INTELLIGENCE_FAILED",
+    "QUEUE_UNAVAILABLE",
+    "WORKER_FAILED",
+    "JOB_TIMEOUT",
+    "WORKER_LOST"
+  ],
+  "http_error_details": {
+    "400": [
+      "malformed multipart body"
+    ],
+    "401": [
+      "authentication required",
+      "invalid or expired token"
+    ],
+    "404": [
+      "investigation not found",
+      "report not ready",
+      "report not available",
+      "conversation not found",
+      "chat is not available"
+    ],
+    "409": [
+      "investigation is still running",
+      "that message is already being processed"
+    ],
+    "413": [
+      "payload too large"
+    ],
+    "415": [
+      "use application/json or multipart/form-data",
+      "archives are not accepted"
+    ],
+    "422": [
+      "request body is not JSON",
+      "JSON body must be an object",
+      "JSON submissions must set input_type to text or url",
+      "invalid input",
+      "input_type is required",
+      "input_type is not supported",
+      "text and url submissions use application/json",
+      "file is required",
+      "file is empty",
+      "Idempotency-Key is too long",
+      "question is too long",
+      "limit must be a whole number from 1 to 100",
+      "before is not a valid cursor",
+      "This link looks like adult content, so TrustLens will not open it.",
+      "message is required",
+      "message is too long",
+      "invalid chat request",
+      "send either a message or an action",
+      "that action is not available",
+      "attachments are not supported yet"
+    ],
+    "429": [
+      "too many submissions",
+      "too many messages"
+    ],
+    "500": [
+      "internal error"
+    ],
+    "503": [
+      "job queue is unavailable",
+      "authentication unavailable"
+    ]
+  },
+  "limits_at_code_defaults": {
+    "chat_history_results_default": 5,
+    "chat_history_results_max": 10,
+    "chat_investigations_per_minute_per_user": 5,
+    "chat_message_max_chars": 2000,
+    "chat_messages_per_minute_per_user": 30,
+    "document_max_bytes": 15728640,
+    "idempotency_key_max_chars": 200,
+    "image_max_bytes": 15728640,
+    "investigation_timeout_seconds": 1800,
+    "question_guided_max_claims_default": 3,
+    "question_max_chars": 1000,
+    "result_cache_ttl_seconds": 604800,
+    "submissions_per_minute_per_process": 30,
+    "text_max_utf8_bytes": 15728640,
+    "video_max_bytes": 52428800,
+    "video_max_duration_seconds": 180.0,
+    "video_max_keyframes": 5
+  },
+  "openapi": {
+    "components": {
+      "schemas": {
+        "Aggregation": {
+          "description": "Why the risk level is what it is, so it can be explained and tested.",
+          "properties": {
+            "categories": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Categories",
+              "type": "array"
+            },
+            "families": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Families",
+              "type": "array"
+            },
+            "reasons": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Reasons",
+              "type": "array"
+            },
+            "rule": {
+              "title": "Rule",
+              "type": "string"
+            },
+            "strong_categories": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Strong Categories",
+              "type": "array"
+            }
+          },
+          "required": [
+            "rule"
+          ],
+          "title": "Aggregation",
+          "type": "object"
+        },
+        "AttachmentRef": {
+          "additionalProperties": false,
+          "description": "Reserved. A later version can point a message at an input the ingestion pipeline already holds\n(an uploaded file, a shared link). No upload happens in chat, and a non-empty list is refused today.",
+          "properties": {
+            "kind": {
+              "const": "investigation_input",
+              "title": "Kind",
+              "type": "string"
+            },
+            "reference_id": {
+              "maxLength": 80,
+              "minLength": 1,
+              "title": "Reference Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "reference_id"
+          ],
+          "title": "AttachmentRef",
+          "type": "object"
+        },
+        "CardAction": {
+          "description": "A button. ``label`` is chosen by the backend from a fixed list, never by the model.",
+          "properties": {
+            "investigation_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Investigation Id"
+            },
+            "label": {
+              "title": "Label",
+              "type": "string"
+            },
+            "type": {
+              "$ref": "#/components/schemas/ChatActionType"
+            }
+          },
+          "required": [
+            "type",
+            "label"
+          ],
+          "title": "CardAction",
+          "type": "object"
+        },
+        "CardResponse": {
+          "description": "The current block for one investigation: a progress card while it runs, the finished card afterwards.",
+          "properties": {
+            "blocks": {
+              "items": {
+                "discriminator": {
+                  "mapping": {
+                    "comparison_card": "#/components/schemas/ComparisonCardBlock",
+                    "history_results": "#/components/schemas/HistoryResultsBlock",
+                    "investigation_card": "#/components/schemas/InvestigationCardBlock",
+                    "investigation_progress": "#/components/schemas/InvestigationProgressBlock",
+                    "media_authenticity_summary": "#/components/schemas/MediaAuthenticitySummaryBlock",
+                    "navigation_action": "#/components/schemas/NavigationActionBlock",
+                    "report_summary": "#/components/schemas/ReportSummaryBlock",
+                    "security_summary": "#/components/schemas/SecuritySummaryBlock"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/InvestigationCardBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/InvestigationProgressBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/HistoryResultsBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReportSummaryBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ComparisonCardBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SecuritySummaryBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MediaAuthenticitySummaryBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/NavigationActionBlock"
+                  }
+                ]
+              },
+              "title": "Blocks",
+              "type": "array"
+            }
+          },
+          "title": "CardResponse",
+          "type": "object"
+        },
+        "Category": {
+          "description": "The independent kinds of evidence the aggregation counts. Two signals of one category are one category.",
+          "enum": [
+            "TECHNICAL",
+            "IDENTITY",
+            "PAYMENT_CREDENTIAL",
+            "SOCIAL_ENGINEERING",
+            "EXTERNAL_EVIDENCE",
+            "CONTENT_INTEGRITY"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "ChatActionType": {
+          "description": "What a button on a card does. The frontend maps OPEN_REPORT to its own report route.",
+          "enum": [
+            "OPEN_REPORT",
+            "SET_ACTIVE",
+            "EXPLAIN_REPORT",
+            "EXPLAIN_VERDICT",
+            "EXPLAIN_EVIDENCE",
+            "EXPLAIN_SOURCE_TRAIL",
+            "EXPLAIN_SECURITY",
+            "EXPLAIN_MEDIA_AUTHENTICITY",
+            "GET_INVESTIGATION_STATUS",
+            "OPEN_NEW_INVESTIGATION"
+          ],
+          "title": "ChatActionType",
+          "type": "string"
+        },
+        "ChatIntent": {
+          "description": "Everything a chat message can be. Anything the classifier cannot map to one of these is OUT_OF_SCOPE.",
+          "enum": [
+            "CREATE_INVESTIGATION",
+            "SEARCH_INVESTIGATIONS",
+            "LIST_RECENT_INVESTIGATIONS",
+            "GET_INVESTIGATION",
+            "GET_INVESTIGATION_STATUS",
+            "EXPLAIN_REPORT",
+            "EXPLAIN_VERDICT",
+            "EXPLAIN_EVIDENCE",
+            "EXPLAIN_SOURCE_TRAIL",
+            "EXPLAIN_SECURITY",
+            "EXPLAIN_MEDIA_AUTHENTICITY",
+            "COMPARE_INVESTIGATIONS",
+            "NAVIGATE_REPORT",
+            "TRUSTLENS_HELP",
+            "CLARIFY_INVESTIGATION",
+            "OUT_OF_SCOPE"
+          ],
+          "title": "ChatIntent",
+          "type": "string"
+        },
+        "ChatMessageView": {
+          "properties": {
+            "attachments": {
+              "items": {
+                "$ref": "#/components/schemas/AttachmentRef"
+              },
+              "title": "Attachments",
+              "type": "array"
+            },
+            "blocks": {
+              "items": {
+                "discriminator": {
+                  "mapping": {
+                    "comparison_card": "#/components/schemas/ComparisonCardBlock",
+                    "history_results": "#/components/schemas/HistoryResultsBlock",
+                    "investigation_card": "#/components/schemas/InvestigationCardBlock",
+                    "investigation_progress": "#/components/schemas/InvestigationProgressBlock",
+                    "media_authenticity_summary": "#/components/schemas/MediaAuthenticitySummaryBlock",
+                    "navigation_action": "#/components/schemas/NavigationActionBlock",
+                    "report_summary": "#/components/schemas/ReportSummaryBlock",
+                    "security_summary": "#/components/schemas/SecuritySummaryBlock"
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/InvestigationCardBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/InvestigationProgressBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/HistoryResultsBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReportSummaryBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ComparisonCardBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SecuritySummaryBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/MediaAuthenticitySummaryBlock"
+                  },
+                  {
+                    "$ref": "#/components/schemas/NavigationActionBlock"
+                  }
+                ]
+              },
+              "title": "Blocks",
+              "type": "array"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "intent": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ChatIntent"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "investigation_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Investigation Id"
+            },
+            "role": {
+              "enum": [
+                "user",
+                "assistant"
+              ],
+              "title": "Role",
+              "type": "string"
+            },
+            "text": {
+              "title": "Text",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "role",
+            "text",
+            "created_at"
+          ],
+          "title": "ChatMessageView",
+          "type": "object"
+        },
+        "ChatResponse": {
+          "properties": {
+            "active_investigation_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Active Investigation Id"
+            },
+            "conversation_id": {
+              "title": "Conversation Id",
+              "type": "string"
+            },
+            "degraded": {
+              "default": false,
+              "title": "Degraded",
+              "type": "boolean"
+            },
+            "intent": {
+              "$ref": "#/components/schemas/ChatIntent"
+            },
+            "message": {
+              "$ref": "#/components/schemas/ChatMessageView"
+            },
+            "replayed": {
+              "default": false,
+              "title": "Replayed",
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "conversation_id",
+            "message",
+            "intent"
+          ],
+          "title": "ChatResponse",
+          "type": "object"
+        },
+        "ClaimInterpretation": {
+          "description": "What the atomic claim already states. Not a verdict.",
+          "properties": {
+            "assertion": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assertion"
+            },
+            "attribution": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Attribution"
+            },
+            "entities": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Entities",
+              "type": "array"
+            },
+            "figure": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Figure"
+            },
+            "geography": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Geography"
+            },
+            "population": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Population"
+            },
+            "qualifier": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Qualifier"
+            },
+            "timeframe": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Timeframe"
+            }
+          },
+          "title": "ClaimInterpretation",
+          "type": "object"
+        },
+        "ClaimOrigin": {
+          "description": "Where in the submitted media the claim was read: spoken, shown on screen, or both.",
+          "properties": {
+            "end_seconds": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End Seconds"
+            },
+            "kind": {
+              "enum": [
+                "speech",
+                "on_screen_text",
+                "speech_and_screen_text"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "start_seconds": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start Seconds"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "title": "ClaimOrigin",
+          "type": "object"
+        },
+        "ClaimState": {
+          "properties": {
+            "claim_id": {
+              "title": "Claim Id",
+              "type": "string"
+            },
+            "claim_run_id": {
+              "title": "Claim Run Id",
+              "type": "string"
+            },
+            "claim_type": {
+              "title": "Claim Type",
+              "type": "string"
+            },
+            "failures": {
+              "items": {
+                "$ref": "#/components/schemas/InvestigationFailure"
+              },
+              "title": "Failures",
+              "type": "array"
+            },
+            "normalized_text": {
+              "title": "Normalized Text",
+              "type": "string"
+            },
+            "reason_codes": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Reason Codes",
+              "type": "array"
+            },
+            "report_available": {
+              "default": false,
+              "title": "Report Available",
+              "type": "boolean"
+            },
+            "source_text": {
+              "title": "Source Text",
+              "type": "string"
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            },
+            "verdict": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verdict"
+            },
+            "warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "claim_run_id",
+            "claim_id",
+            "status",
+            "source_text",
+            "normalized_text",
+            "claim_type"
+          ],
+          "title": "ClaimState",
+          "type": "object"
+        },
+        "ClaimedIdentity": {
+          "properties": {
+            "evidence": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Evidence"
+            },
+            "kind": {
+              "default": "brand",
+              "enum": [
+                "brand",
+                "organization",
+                "person"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "official_domains": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Official Domains",
+              "type": "array"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "title": "ClaimedIdentity",
+          "type": "object"
+        },
+        "CompareDifference": {
+          "properties": {
+            "field": {
+              "title": "Field",
+              "type": "string"
+            },
+            "left": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Left"
+            },
+            "right": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Right"
+            }
+          },
+          "required": [
+            "field"
+          ],
+          "title": "CompareDifference",
+          "type": "object"
+        },
+        "CompareSide": {
+          "properties": {
+            "created_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Created At"
+            },
+            "independent_contradiction_origins": {
+              "default": 0,
+              "title": "Independent Contradiction Origins",
+              "type": "integer"
+            },
+            "independent_support_origins": {
+              "default": 0,
+              "title": "Independent Support Origins",
+              "type": "integer"
+            },
+            "investigation_id": {
+              "title": "Investigation Id",
+              "type": "string"
+            },
+            "limitations": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Limitations",
+              "type": "array"
+            },
+            "media_assessment": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Media Assessment"
+            },
+            "security_status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Security Status"
+            },
+            "sources_examined": {
+              "default": 0,
+              "title": "Sources Examined",
+              "type": "integer"
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "verdict_label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verdict Label"
+            }
+          },
+          "required": [
+            "investigation_id",
+            "title",
+            "status"
+          ],
+          "title": "CompareSide",
+          "type": "object"
+        },
+        "ComparisonCardBlock": {
+          "properties": {
+            "actions": {
+              "items": {
+                "$ref": "#/components/schemas/CardAction"
+              },
+              "title": "Actions",
+              "type": "array"
+            },
+            "differences": {
+              "items": {
+                "$ref": "#/components/schemas/CompareDifference"
+              },
+              "title": "Differences",
+              "type": "array"
+            },
+            "left": {
+              "$ref": "#/components/schemas/CompareSide"
+            },
+            "right": {
+              "$ref": "#/components/schemas/CompareSide"
+            },
+            "same": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Same",
+              "type": "array"
+            },
+            "type": {
+              "const": "comparison_card",
+              "default": "comparison_card",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "left",
+            "right"
+          ],
+          "title": "ComparisonCardBlock",
+          "type": "object"
+        },
+        "ComparisonDimensions": {
+          "properties": {
+            "context_score": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Context Score"
+            },
+            "matched_terms": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Matched Terms",
+              "type": "array"
+            },
+            "numeric_match_kind": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Numeric Match Kind"
+            },
+            "numeric_relationship": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Numeric Relationship"
+            },
+            "passes_threshold": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Passes Threshold"
+            }
+          },
+          "title": "ComparisonDimensions",
+          "type": "object"
+        },
+        "ConversationDetail": {
+          "properties": {
+            "conversation": {
+              "$ref": "#/components/schemas/ConversationView"
+            },
+            "messages": {
+              "items": {
+                "$ref": "#/components/schemas/ChatMessageView"
+              },
+              "title": "Messages",
+              "type": "array"
+            }
+          },
+          "required": [
+            "conversation",
+            "messages"
+          ],
+          "title": "ConversationDetail",
+          "type": "object"
+        },
+        "ConversationList": {
+          "properties": {
+            "conversations": {
+              "items": {
+                "$ref": "#/components/schemas/ConversationView"
+              },
+              "title": "Conversations",
+              "type": "array"
+            }
+          },
+          "required": [
+            "conversations"
+          ],
+          "title": "ConversationList",
+          "type": "object"
+        },
+        "ConversationView": {
+          "properties": {
+            "active_investigation_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Active Investigation Id"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Title"
+            },
+            "updated_at": {
+              "format": "date-time",
+              "title": "Updated At",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "created_at",
+            "updated_at"
+          ],
+          "title": "ConversationView",
+          "type": "object"
+        },
+        "DeleteSummary": {
+          "description": "What ``DELETE /api/investigations`` removed.",
+          "properties": {
+            "deleted": {
+              "title": "Deleted",
+              "type": "integer"
+            },
+            "still_running": {
+              "title": "Still Running",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "deleted",
+            "still_running"
+          ],
+          "title": "DeleteSummary",
+          "type": "object"
+        },
+        "DistortionPoint": {
+          "properties": {
+            "claim_value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Claim Value"
+            },
+            "evidence_value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Evidence Value"
+            },
+            "explanation": {
+              "title": "Explanation",
+              "type": "string"
+            },
+            "passage_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Passage Id"
+            },
+            "source_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Id"
+            },
+            "type": {
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "explanation"
+          ],
+          "title": "DistortionPoint",
+          "type": "object"
+        },
+        "EarliestRecoveredSource": {
+          "description": "The oldest dated source that carries evidence. A date ordering, never proof of origin.",
+          "properties": {
+            "basis": {
+              "title": "Basis",
+              "type": "string"
+            },
+            "publication_year": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Publication Year"
+            },
+            "published_date": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Published Date"
+            },
+            "source_id": {
+              "title": "Source Id",
+              "type": "string"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Title"
+            }
+          },
+          "required": [
+            "source_id",
+            "basis"
+          ],
+          "title": "EarliestRecoveredSource",
+          "type": "object"
+        },
+        "ErrorBody": {
+          "description": "Every non-2xx response from this API has exactly this body.",
+          "properties": {
+            "detail": {
+              "title": "Detail",
+              "type": "string"
+            }
+          },
+          "required": [
+            "detail"
+          ],
+          "title": "ErrorBody",
+          "type": "object"
+        },
+        "EvidenceCounts": {
+          "properties": {
+            "contradict_passages": {
+              "default": 0,
+              "title": "Contradict Passages",
+              "type": "integer"
+            },
+            "independent_contradiction_origins": {
+              "default": 0,
+              "title": "Independent Contradiction Origins",
+              "type": "integer"
+            },
+            "independent_support_origins": {
+              "default": 0,
+              "title": "Independent Support Origins",
+              "type": "integer"
+            },
+            "sources_examined": {
+              "default": 0,
+              "title": "Sources Examined",
+              "type": "integer"
+            },
+            "sources_with_evidence": {
+              "default": 0,
+              "title": "Sources With Evidence",
+              "type": "integer"
+            },
+            "support_passages": {
+              "default": 0,
+              "title": "Support Passages",
+              "type": "integer"
+            }
+          },
+          "title": "EvidenceCounts",
+          "type": "object"
+        },
+        "EvidenceLine": {
+          "properties": {
+            "decisive": {
+              "default": false,
+              "title": "Decisive",
+              "type": "boolean"
+            },
+            "independence": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Independence"
+            },
+            "quote": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Quote"
+            },
+            "source_role": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Role"
+            },
+            "source_title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Title"
+            },
+            "source_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Url"
+            },
+            "stance": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stance"
+            }
+          },
+          "title": "EvidenceLine",
+          "type": "object"
+        },
+        "EvidenceSearchInfo": {
+          "properties": {
+            "queries": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Queries",
+              "type": "array"
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reason"
+            },
+            "results_considered": {
+              "default": 0,
+              "title": "Results Considered",
+              "type": "integer"
+            },
+            "results_kept": {
+              "default": 0,
+              "title": "Results Kept",
+              "type": "integer"
+            },
+            "status": {
+              "default": "not_run",
+              "enum": [
+                "not_run",
+                "ran",
+                "unavailable",
+                "cached",
+                "failed"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          "title": "EvidenceSearchInfo",
+          "type": "object"
+        },
+        "EvidenceSummary": {
+          "properties": {
+            "contextual_passages": {
+              "default": 0,
+              "title": "Contextual Passages",
+              "type": "integer"
+            },
+            "contradict_passages": {
+              "default": 0,
+              "title": "Contradict Passages",
+              "type": "integer"
+            },
+            "independent_contradiction_origins": {
+              "default": 0,
+              "title": "Independent Contradiction Origins",
+              "type": "integer"
+            },
+            "independent_support_origins": {
+              "default": 0,
+              "title": "Independent Support Origins",
+              "type": "integer"
+            },
+            "neutral_passages": {
+              "default": 0,
+              "title": "Neutral Passages",
+              "type": "integer"
+            },
+            "origin_cluster_count": {
+              "default": 0,
+              "title": "Origin Cluster Count",
+              "type": "integer"
+            },
+            "repeat_passages": {
+              "default": 0,
+              "title": "Repeat Passages",
+              "type": "integer"
+            },
+            "repeating_source_count": {
+              "default": 0,
+              "title": "Repeating Source Count",
+              "type": "integer"
+            },
+            "sources_examined": {
+              "default": 0,
+              "title": "Sources Examined",
+              "type": "integer"
+            },
+            "sources_with_evidence": {
+              "default": 0,
+              "title": "Sources With Evidence",
+              "type": "integer"
+            },
+            "support_passages": {
+              "default": 0,
+              "title": "Support Passages",
+              "type": "integer"
+            }
+          },
+          "title": "EvidenceSummary",
+          "type": "object"
+        },
+        "FileFinding": {
+          "properties": {
+            "blocked": {
+              "default": false,
+              "title": "Blocked",
+              "type": "boolean"
+            },
+            "declared_mime": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Declared Mime"
+            },
+            "detected_type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Detected Type"
+            },
+            "extension": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Extension"
+            },
+            "height": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Height"
+            },
+            "notes": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Notes",
+              "type": "array"
+            },
+            "parser": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Parser"
+            },
+            "signals": {
+              "items": {
+                "$ref": "#/components/schemas/SecuritySignal"
+              },
+              "title": "Signals",
+              "type": "array"
+            },
+            "size_bytes": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Size Bytes"
+            },
+            "width": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Width"
+            }
+          },
+          "title": "FileFinding",
+          "type": "object"
+        },
+        "HealthResponse": {
+          "properties": {
+            "service": {
+              "const": "trustlens",
+              "default": "trustlens",
+              "title": "Service",
+              "type": "string"
+            },
+            "status": {
+              "const": "ok",
+              "default": "ok",
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          "title": "HealthResponse",
+          "type": "object"
+        },
+        "HistoryItem": {
+          "description": "One of the caller's own investigations, summarised. Open it with ``GET /api/investigations/{id}``.",
+          "properties": {
+            "claim_count": {
+              "title": "Claim Count",
+              "type": "integer"
+            },
+            "completed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Completed At"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "input_type": {
+              "title": "Input Type",
+              "type": "string"
+            },
+            "preview": {
+              "title": "Preview",
+              "type": "string"
+            },
+            "report_available": {
+              "title": "Report Available",
+              "type": "boolean"
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            },
+            "terminal_code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Terminal Code"
+            }
+          },
+          "required": [
+            "id",
+            "status",
+            "input_type",
+            "preview",
+            "claim_count",
+            "report_available",
+            "created_at"
+          ],
+          "title": "HistoryItem",
+          "type": "object"
+        },
+        "HistoryItemBlock": {
+          "properties": {
+            "actions": {
+              "items": {
+                "$ref": "#/components/schemas/CardAction"
+              },
+              "title": "Actions",
+              "type": "array"
+            },
+            "created_at": {
+              "format": "date-time",
+              "title": "Created At",
+              "type": "string"
+            },
+            "input_type": {
+              "default": "text",
+              "title": "Input Type",
+              "type": "string"
+            },
+            "investigation_id": {
+              "title": "Investigation Id",
+              "type": "string"
+            },
+            "ordinal": {
+              "title": "Ordinal",
+              "type": "integer"
+            },
+            "report_available": {
+              "default": false,
+              "title": "Report Available",
+              "type": "boolean"
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            },
+            "terminal_code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Terminal Code"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "verdict_label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verdict Label"
+            }
+          },
+          "required": [
+            "ordinal",
+            "investigation_id",
+            "title",
+            "status",
+            "created_at"
+          ],
+          "title": "HistoryItemBlock",
+          "type": "object"
+        },
+        "HistoryPage": {
+          "description": "Newest first. ``next_cursor`` is null on the last page; pass it back as ``?before=``.",
+          "properties": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/HistoryItem"
+              },
+              "title": "Items",
+              "type": "array"
+            },
+            "next_cursor": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Next Cursor"
+            }
+          },
+          "required": [
+            "items"
+          ],
+          "title": "HistoryPage",
+          "type": "object"
+        },
+        "HistoryQueryInfo": {
+          "description": "The search as the backend ran it, so the person can see how \"last week\" was read.",
+          "properties": {
+            "date_from": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            },
+            "date_label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date Label"
+            },
+            "date_to": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            },
+            "topic": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Topic"
+            },
+            "verdict": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Verdict"
+            }
+          },
+          "title": "HistoryQueryInfo",
+          "type": "object"
+        },
+        "HistoryResultsBlock": {
+          "properties": {
+            "ambiguous": {
+              "default": false,
+              "title": "Ambiguous",
+              "type": "boolean"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/HistoryItemBlock"
+              },
+              "title": "Items",
+              "type": "array"
+            },
+            "prompt": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Prompt"
+            },
+            "query": {
+              "$ref": "#/components/schemas/HistoryQueryInfo"
+            },
+            "truncated": {
+              "default": false,
+              "title": "Truncated",
+              "type": "boolean"
+            },
+            "type": {
+              "const": "history_results",
+              "default": "history_results",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "title": "HistoryResultsBlock",
+          "type": "object"
+        },
+        "InvestigationCardBlock": {
+          "properties": {
+            "actions": {
+              "items": {
+                "$ref": "#/components/schemas/CardAction"
+              },
+              "title": "Actions",
+              "type": "array"
+            },
+            "claim": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Claim"
+            },
+            "claim_count": {
+              "default": 0,
+              "title": "Claim Count",
+              "type": "integer"
+            },
+            "completed_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Completed At"
+            },
+            "created_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Created At"
+            },
+            "earliest_source": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SourceBrief"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/EvidenceCounts"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "failure_codes": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Failure Codes",
+              "type": "array"
+            },
+            "input_type": {
+              "default": "text",
+              "title": "Input Type",
+              "type": "string"
+            },
+            "investigation_id": {
+              "title": "Investigation Id",
+              "type": "string"
+            },
+            "limitations": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Limitations",
+              "type": "array"
+            },
+            "media_authenticity": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/MediaBrief"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "primary_source_status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Primary Source Status"
+            },
+            "restated": {
+              "default": false,
+              "title": "Restated",
+              "type": "boolean"
+            },
+            "reused": {
+              "default": false,
+              "title": "Reused",
+              "type": "boolean"
+            },
+            "security": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SecurityBrief"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "social_source": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SocialBrief"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            },
+            "terminal_code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Terminal Code"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "type": {
+              "const": "investigation_card",
+              "default": "investigation_card",
+              "title": "Type",
+              "type": "string"
+            },
+            "verdict": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/VerdictInfo"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "investigation_id",
+            "status",
+            "title"
+          ],
+          "title": "InvestigationCardBlock",
+          "type": "object"
+        },
+        "InvestigationFailure": {
+          "description": "A typed stage failure. ``code`` is stable; ``message`` is short.",
+          "properties": {
+            "claim_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Claim Id"
+            },
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "detail": {
+              "additionalProperties": true,
+              "title": "Detail",
+              "type": "object"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "stage": {
+              "$ref": "#/components/schemas/InvestigationStage"
+            }
+          },
+          "required": [
+            "stage",
+            "code",
+            "message"
+          ],
+          "title": "InvestigationFailure",
+          "type": "object"
+        },
+        "InvestigationProgressBlock": {
+          "properties": {
+            "actions": {
+              "items": {
+                "$ref": "#/components/schemas/CardAction"
+              },
+              "title": "Actions",
+              "type": "array"
+            },
+            "completed_stages": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Completed Stages",
+              "type": "array"
+            },
+            "current_stage": {
+              "title": "Current Stage",
+              "type": "string"
+            },
+            "investigation_id": {
+              "title": "Investigation Id",
+              "type": "string"
+            },
+            "poll_after_ms": {
+              "default": 3000,
+              "title": "Poll After Ms",
+              "type": "integer"
+            },
+            "restated": {
+              "default": false,
+              "title": "Restated",
+              "type": "boolean"
+            },
+            "reused": {
+              "default": false,
+              "title": "Reused",
+              "type": "boolean"
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "type": {
+              "const": "investigation_progress",
+              "default": "investigation_progress",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "investigation_id",
+            "status",
+            "title",
+            "current_stage"
+          ],
+          "title": "InvestigationProgressBlock",
+          "type": "object"
+        },
+        "InvestigationStage": {
+          "description": "Real stage names. Fetch, parse, and localization run inside comparison.",
+          "enum": [
+            "RECEIVED",
+            "UNDERSTANDING_CONTENT",
+            "EXTRACTING_CLAIMS",
+            "SEARCHING_SOURCES",
+            "TRACING_SOURCES",
+            "RETRIEVING_DOCUMENTS",
+            "READING_DOCUMENTS",
+            "LOCATING_EVIDENCE",
+            "COMPARING_EVIDENCE",
+            "ANALYZING_STANCE",
+            "ANALYZING_SOURCES",
+            "APPLYING_VERDICT",
+            "BUILDING_REPORT",
+            "COMPLETE",
+            "PARTIAL",
+            "FAILED"
+          ],
+          "title": "InvestigationStage",
+          "type": "string"
+        },
+        "InvestigationView": {
+          "properties": {
+            "cache_hit": {
+              "default": false,
+              "title": "Cache Hit",
+              "type": "boolean"
+            },
+            "claim_count": {
+              "title": "Claim Count",
+              "type": "integer"
+            },
+            "claims": {
+              "items": {
+                "$ref": "#/components/schemas/ClaimState"
+              },
+              "title": "Claims",
+              "type": "array"
+            },
+            "completed_claim_count": {
+              "title": "Completed Claim Count",
+              "type": "integer"
+            },
+            "current_stage": {
+              "title": "Current Stage",
+              "type": "string"
+            },
+            "failed_claim_count": {
+              "title": "Failed Claim Count",
+              "type": "integer"
+            },
+            "failures": {
+              "items": {
+                "$ref": "#/components/schemas/InvestigationFailure"
+              },
+              "title": "Failures",
+              "type": "array"
+            },
+            "id": {
+              "title": "Id",
+              "type": "string"
+            },
+            "input_type": {
+              "title": "Input Type",
+              "type": "string"
+            },
+            "investigation_id": {
+              "title": "Investigation Id",
+              "type": "string"
+            },
+            "partial_claim_count": {
+              "title": "Partial Claim Count",
+              "type": "integer"
+            },
+            "progress": {
+              "items": {
+                "$ref": "#/components/schemas/StageEvent"
+              },
+              "title": "Progress",
+              "type": "array"
+            },
+            "report_available": {
+              "title": "Report Available",
+              "type": "boolean"
+            },
+            "security": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SecurityAssessment"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "social_source": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SocialSourceSection"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            },
+            "submitted_text": {
+              "default": "",
+              "title": "Submitted Text",
+              "type": "string"
+            },
+            "terminal_code": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Terminal Code"
+            },
+            "warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "id",
+            "investigation_id",
+            "status",
+            "current_stage",
+            "input_type",
+            "claim_count",
+            "completed_claim_count",
+            "failed_claim_count",
+            "partial_claim_count",
+            "report_available"
+          ],
+          "title": "InvestigationView",
+          "type": "object"
+        },
+        "LikelyPrimarySource": {
+          "description": "Likely primary evidence for this claim. Not a confirmed original source.",
+          "properties": {
+            "basis": {
+              "title": "Basis",
+              "type": "string"
+            },
+            "classification": {
+              "const": "LIKELY_PRIMARY_EVIDENCE",
+              "default": "LIKELY_PRIMARY_EVIDENCE",
+              "title": "Classification",
+              "type": "string"
+            },
+            "source_id": {
+              "title": "Source Id",
+              "type": "string"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Title"
+            }
+          },
+          "required": [
+            "source_id",
+            "basis"
+          ],
+          "title": "LikelyPrimarySource",
+          "type": "object"
+        },
+        "LinkFinding": {
+          "description": "What a URL inside the post LOOKS like. The URL is never opened.",
+          "properties": {
+            "flags": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Flags",
+              "type": "array"
+            },
+            "host": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Host"
+            },
+            "risk": {
+              "default": "NONE",
+              "enum": [
+                "NONE",
+                "LOW",
+                "ELEVATED"
+              ],
+              "title": "Risk",
+              "type": "string"
+            },
+            "url": {
+              "title": "Url",
+              "type": "string"
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "title": "LinkFinding",
+          "type": "object"
+        },
+        "LookalikeFinding": {
+          "properties": {
+            "brand": {
+              "title": "Brand",
+              "type": "string"
+            },
+            "kind": {
+              "title": "Kind",
+              "type": "string"
+            },
+            "observed": {
+              "title": "Observed",
+              "type": "string"
+            },
+            "official_domains": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Official Domains",
+              "type": "array"
+            }
+          },
+          "required": [
+            "brand",
+            "kind",
+            "observed"
+          ],
+          "title": "LookalikeFinding",
+          "type": "object"
+        },
+        "MediaAccess": {
+          "enum": [
+            "MEDIA_AVAILABLE",
+            "MEDIA_UNAVAILABLE",
+            "MEDIA_BLOCKED_BY_PLATFORM",
+            "MEDIA_NOT_PRESENT",
+            "MEDIA_UNSUPPORTED"
+          ],
+          "title": "MediaAccess",
+          "type": "string"
+        },
+        "MediaAuthenticityResult": {
+          "description": "One media authenticity check. Public-safe: no ids, no raw provider payload, no key.",
+          "properties": {
+            "analyzed_end": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Analyzed End"
+            },
+            "analyzed_start": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Analyzed Start"
+            },
+            "assessment": {
+              "default": "NOT_ASSESSED",
+              "title": "Assessment",
+              "type": "string"
+            },
+            "audio_confidence": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Audio Confidence"
+            },
+            "audio_status": {
+              "default": "UNAVAILABLE",
+              "enum": [
+                "AI_SIGNAL",
+                "HUMAN_SIGNAL",
+                "UNKNOWN",
+                "UNAVAILABLE"
+              ],
+              "title": "Audio Status",
+              "type": "string"
+            },
+            "cached": {
+              "default": false,
+              "title": "Cached",
+              "type": "boolean"
+            },
+            "deepfake_confidence": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Deepfake Confidence"
+            },
+            "deepfake_status": {
+              "default": "NOT_CHECKED",
+              "enum": [
+                "DETECTED",
+                "NOT_DETECTED",
+                "NOT_CHECKED",
+                "UNAVAILABLE"
+              ],
+              "title": "Deepfake Status",
+              "type": "string"
+            },
+            "full_media_analyzed": {
+              "default": false,
+              "title": "Full Media Analyzed",
+              "type": "boolean"
+            },
+            "media_kind": {
+              "default": "video",
+              "enum": [
+                "image",
+                "video",
+                "audio"
+              ],
+              "title": "Media Kind",
+              "type": "string"
+            },
+            "provider": {
+              "title": "Provider",
+              "type": "string"
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reason"
+            },
+            "reports_requested": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Reports Requested",
+              "type": "array"
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            },
+            "summary": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Summary",
+              "type": "array"
+            },
+            "visual_confidence": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Visual Confidence"
+            },
+            "visual_status": {
+              "default": "UNAVAILABLE",
+              "enum": [
+                "AI_SIGNAL",
+                "HUMAN_SIGNAL",
+                "UNKNOWN",
+                "UNAVAILABLE"
+              ],
+              "title": "Visual Status",
+              "type": "string"
+            },
+            "warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "provider",
+            "status"
+          ],
+          "title": "MediaAuthenticityResult",
+          "type": "object"
+        },
+        "MediaAuthenticitySummaryBlock": {
+          "properties": {
+            "actions": {
+              "items": {
+                "$ref": "#/components/schemas/CardAction"
+              },
+              "title": "Actions",
+              "type": "array"
+            },
+            "assessment": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assessment"
+            },
+            "audio_confidence": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Audio Confidence"
+            },
+            "audio_status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Audio Status"
+            },
+            "available": {
+              "default": true,
+              "title": "Available",
+              "type": "boolean"
+            },
+            "deepfake_confidence": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Deepfake Confidence"
+            },
+            "deepfake_status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Deepfake Status"
+            },
+            "full_media_analyzed": {
+              "default": false,
+              "title": "Full Media Analyzed",
+              "type": "boolean"
+            },
+            "investigation_id": {
+              "title": "Investigation Id",
+              "type": "string"
+            },
+            "media_kind": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Media Kind"
+            },
+            "note": {
+              "default": "Media authenticity is about the picture, video or voice itself. It is separate from the claim verdict: AI-made media can show a true claim and genuine media can show a false one.",
+              "title": "Note",
+              "type": "string"
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            },
+            "summary": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Summary",
+              "type": "array"
+            },
+            "type": {
+              "const": "media_authenticity_summary",
+              "default": "media_authenticity_summary",
+              "title": "Type",
+              "type": "string"
+            },
+            "visual_confidence": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Visual Confidence"
+            },
+            "visual_status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Visual Status"
+            },
+            "warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "investigation_id"
+          ],
+          "title": "MediaAuthenticitySummaryBlock",
+          "type": "object"
+        },
+        "MediaBrief": {
+          "properties": {
+            "assessment": {
+              "title": "Assessment",
+              "type": "string"
+            },
+            "media_kind": {
+              "title": "Media Kind",
+              "type": "string"
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "assessment",
+            "media_kind"
+          ],
+          "title": "MediaBrief",
+          "type": "object"
+        },
+        "NavigationActionBlock": {
+          "properties": {
+            "action": {
+              "$ref": "#/components/schemas/ChatActionType"
+            },
+            "investigation_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Investigation Id"
+            },
+            "label": {
+              "title": "Label",
+              "type": "string"
+            },
+            "type": {
+              "const": "navigation_action",
+              "default": "navigation_action",
+              "title": "Type",
+              "type": "string"
+            }
+          },
+          "required": [
+            "action",
+            "label"
+          ],
+          "title": "NavigationActionBlock",
+          "type": "object"
+        },
+        "PromptInjectionFinding": {
+          "description": "Instruction-like text aimed at an automated reader. It is DATA: the model fencing is the defence, and a\nsource is never dropped only for containing it.",
+          "properties": {
+            "count": {
+              "default": 0,
+              "title": "Count",
+              "type": "integer"
+            },
+            "detected": {
+              "default": false,
+              "title": "Detected",
+              "type": "boolean"
+            },
+            "examples": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Examples",
+              "type": "array"
+            },
+            "handling": {
+              "default": "",
+              "title": "Handling",
+              "type": "string"
+            },
+            "requested_labels": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Requested Labels",
+              "type": "array"
+            },
+            "sources": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Sources",
+              "type": "array"
+            }
+          },
+          "title": "PromptInjectionFinding",
+          "type": "object"
+        },
+        "QrAnalysis": {
+          "properties": {
+            "count": {
+              "default": 0,
+              "title": "Count",
+              "type": "integer"
+            },
+            "findings": {
+              "items": {
+                "$ref": "#/components/schemas/QrFinding"
+              },
+              "title": "Findings",
+              "type": "array"
+            },
+            "status": {
+              "default": "not_applicable",
+              "enum": [
+                "scanned",
+                "none_found",
+                "unavailable",
+                "failed",
+                "not_applicable"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "truncated": {
+              "default": false,
+              "title": "Truncated",
+              "type": "boolean"
+            }
+          },
+          "title": "QrAnalysis",
+          "type": "object"
+        },
+        "QrFinding": {
+          "properties": {
+            "kind": {
+              "title": "Kind",
+              "type": "string"
+            },
+            "opened": {
+              "default": false,
+              "title": "Opened",
+              "type": "boolean"
+            },
+            "payload": {
+              "title": "Payload",
+              "type": "string"
+            },
+            "signals": {
+              "items": {
+                "$ref": "#/components/schemas/SecuritySignal"
+              },
+              "title": "Signals",
+              "type": "array"
+            },
+            "source": {
+              "default": "image",
+              "title": "Source",
+              "type": "string"
+            },
+            "subtype": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subtype"
+            },
+            "url_analysis": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/UrlAnalysis"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "payload"
+          ],
+          "title": "QrFinding",
+          "type": "object"
+        },
+        "QuotedPost": {
+          "description": "A post the shared post quotes. Its words belong to ITS author, never to the sharer.",
+          "properties": {
+            "author_display_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Author Display Name"
+            },
+            "author_handle": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Author Handle"
+            },
+            "post_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Post Id"
+            },
+            "text": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Text"
+            },
+            "url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Url"
+            }
+          },
+          "title": "QuotedPost",
+          "type": "object"
+        },
+        "ReadyResponse": {
+          "description": "200 has ``status`` and ``checks``; 503 has ``status`` and the failing dependency.",
+          "properties": {
+            "checks": {
+              "anyOf": [
+                {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Checks"
+            },
+            "redis": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Redis"
+            },
+            "status": {
+              "enum": [
+                "ok",
+                "unavailable"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "store": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Store"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "title": "ReadyResponse",
+          "type": "object"
+        },
+        "RecoverySource": {
+          "description": "A page that helped reconstruct the POST. It is not evidence for the claim.",
+          "properties": {
+            "agrees_with_text": {
+              "default": false,
+              "title": "Agrees With Text",
+              "type": "boolean"
+            },
+            "domain": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Domain"
+            },
+            "role": {
+              "default": "search_snippet",
+              "enum": [
+                "platform_page",
+                "indexed_copy",
+                "news_quote",
+                "search_snippet"
+              ],
+              "title": "Role",
+              "type": "string"
+            },
+            "signals": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Signals",
+              "type": "array"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Title"
+            },
+            "url": {
+              "title": "Url",
+              "type": "string"
+            },
+            "used_for": {
+              "const": "recovery",
+              "default": "recovery",
+              "title": "Used For",
+              "type": "string"
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "title": "RecoverySource",
+          "type": "object"
+        },
+        "RedirectAnalysis": {
+          "description": "How a fetched link got to where it ended up. Every hop was checked BEFORE it was requested.",
+          "properties": {
+            "block_reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Block Reason"
+            },
+            "blocked_hop": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Blocked Hop"
+            },
+            "final_domain": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Final Domain"
+            },
+            "hops": {
+              "items": {
+                "$ref": "#/components/schemas/RedirectHop"
+              },
+              "title": "Hops",
+              "type": "array"
+            },
+            "limit_reached": {
+              "default": false,
+              "title": "Limit Reached",
+              "type": "boolean"
+            },
+            "original_url": {
+              "title": "Original Url",
+              "type": "string"
+            },
+            "redirect_count": {
+              "default": 0,
+              "title": "Redirect Count",
+              "type": "integer"
+            },
+            "signals": {
+              "items": {
+                "$ref": "#/components/schemas/SecuritySignal"
+              },
+              "title": "Signals",
+              "type": "array"
+            }
+          },
+          "required": [
+            "original_url"
+          ],
+          "title": "RedirectAnalysis",
+          "type": "object"
+        },
+        "RedirectHop": {
+          "properties": {
+            "host": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Host"
+            },
+            "signals": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Signals",
+              "type": "array"
+            },
+            "url": {
+              "title": "Url",
+              "type": "string"
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "title": "RedirectHop",
+          "type": "object"
+        },
+        "ReplyContext": {
+          "properties": {
+            "in_reply_to_handle": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "In Reply To Handle"
+            },
+            "in_reply_to_post_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "In Reply To Post Id"
+            }
+          },
+          "title": "ReplyContext",
+          "type": "object"
+        },
+        "ReportEvidenceItem": {
+          "properties": {
+            "attributed_to": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Attributed To"
+            },
+            "comparison": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ComparisonDimensions"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "decisive": {
+              "default": false,
+              "title": "Decisive",
+              "type": "boolean"
+            },
+            "evidence_id": {
+              "title": "Evidence Id",
+              "type": "string"
+            },
+            "evidence_quote": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Evidence Quote"
+            },
+            "exact_text": {
+              "title": "Exact Text",
+              "type": "string"
+            },
+            "independence_status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Independence Status"
+            },
+            "origin_cluster_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin Cluster Id"
+            },
+            "page": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Page"
+            },
+            "passage_id": {
+              "title": "Passage Id",
+              "type": "string"
+            },
+            "review_flags": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Review Flags",
+              "type": "array"
+            },
+            "scope_changes": {
+              "items": {
+                "$ref": "#/components/schemas/ReportScopeChange"
+              },
+              "title": "Scope Changes",
+              "type": "array"
+            },
+            "section": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Section"
+            },
+            "source_id": {
+              "title": "Source Id",
+              "type": "string"
+            },
+            "source_role": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Role"
+            },
+            "stance": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stance"
+            },
+            "stance_confidence": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stance Confidence"
+            },
+            "stance_rationale": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stance Rationale"
+            },
+            "warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "evidence_id",
+            "source_id",
+            "passage_id",
+            "exact_text"
+          ],
+          "title": "ReportEvidenceItem",
+          "type": "object"
+        },
+        "ReportList": {
+          "description": "Several claim reports. There is no combined truth verdict.",
+          "properties": {
+            "reports": {
+              "items": {
+                "$ref": "#/components/schemas/TrustLensReport"
+              },
+              "title": "Reports",
+              "type": "array"
+            }
+          },
+          "required": [
+            "reports"
+          ],
+          "title": "ReportList",
+          "type": "object"
+        },
+        "ReportScopeChange": {
+          "description": "One typed difference between the claim and this passage (who, where, when, how strongly).",
+          "properties": {
+            "claim_value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Claim Value"
+            },
+            "detail": {
+              "title": "Detail",
+              "type": "string"
+            },
+            "evidence_value": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Evidence Value"
+            },
+            "kind": {
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "detail"
+          ],
+          "title": "ReportScopeChange",
+          "type": "object"
+        },
+        "ReportSource": {
+          "properties": {
+            "authors": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Authors",
+              "type": "array"
+            },
+            "doi": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Doi"
+            },
+            "found_by": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Found By",
+              "type": "array"
+            },
+            "independence_status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Independence Status"
+            },
+            "origin_cluster_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin Cluster Id"
+            },
+            "publication_year": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Publication Year"
+            },
+            "published_date": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Published Date"
+            },
+            "source_id": {
+              "title": "Source Id",
+              "type": "string"
+            },
+            "source_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Name"
+            },
+            "source_role": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Role"
+            },
+            "source_type": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Type"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Title"
+            },
+            "url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Url"
+            }
+          },
+          "required": [
+            "source_id"
+          ],
+          "title": "ReportSource",
+          "type": "object"
+        },
+        "ReportSummaryBlock": {
+          "properties": {
+            "actions": {
+              "items": {
+                "$ref": "#/components/schemas/CardAction"
+              },
+              "title": "Actions",
+              "type": "array"
+            },
+            "claim": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Claim"
+            },
+            "claims_total": {
+              "default": 1,
+              "title": "Claims Total",
+              "type": "integer"
+            },
+            "evidence": {
+              "items": {
+                "$ref": "#/components/schemas/EvidenceLine"
+              },
+              "title": "Evidence",
+              "type": "array"
+            },
+            "focus": {
+              "default": "report",
+              "enum": [
+                "report",
+                "verdict",
+                "evidence",
+                "source_trail"
+              ],
+              "title": "Focus",
+              "type": "string"
+            },
+            "highlights": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Highlights",
+              "type": "array"
+            },
+            "investigation_id": {
+              "title": "Investigation Id",
+              "type": "string"
+            },
+            "limitations": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Limitations",
+              "type": "array"
+            },
+            "source_trail": {
+              "items": {
+                "$ref": "#/components/schemas/TrailLine"
+              },
+              "title": "Source Trail",
+              "type": "array"
+            },
+            "type": {
+              "const": "report_summary",
+              "default": "report_summary",
+              "title": "Type",
+              "type": "string"
+            },
+            "verdict": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/VerdictInfo"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "investigation_id"
+          ],
+          "title": "ReportSummaryBlock",
+          "type": "object"
+        },
+        "ReportVerdict": {
+          "description": "The Phase 13 verdict, copied.",
+          "properties": {
+            "contradicting_origin_count": {
+              "default": 0,
+              "title": "Contradicting Origin Count",
+              "type": "integer"
+            },
+            "decisive_cluster_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Decisive Cluster Ids",
+              "type": "array"
+            },
+            "decisive_passage_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Decisive Passage Ids",
+              "type": "array"
+            },
+            "decisive_source_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Decisive Source Ids",
+              "type": "array"
+            },
+            "evidence_origin_count": {
+              "default": 0,
+              "title": "Evidence Origin Count",
+              "type": "integer"
+            },
+            "label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Label"
+            },
+            "reason_codes": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Reason Codes",
+              "type": "array"
+            },
+            "repeating_source_count": {
+              "default": 0,
+              "title": "Repeating Source Count",
+              "type": "integer"
+            },
+            "rule_trace": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Rule Trace",
+              "type": "array"
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            },
+            "supporting_origin_count": {
+              "default": 0,
+              "title": "Supporting Origin Count",
+              "type": "integer"
+            },
+            "warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "status"
+          ],
+          "title": "ReportVerdict",
+          "type": "object"
+        },
+        "RiskLevel": {
+          "enum": [
+            "LOW",
+            "MEDIUM",
+            "HIGH",
+            "CRITICAL",
+            "UNKNOWN"
+          ],
+          "title": "RiskLevel",
+          "type": "string"
+        },
+        "ScamAnalysis": {
+          "description": "What the wording does: patterns found in the text, and who the text says it is.",
+          "properties": {
+            "awareness_context": {
+              "default": false,
+              "title": "Awareness Context",
+              "type": "boolean"
+            },
+            "claimed_identities": {
+              "items": {
+                "$ref": "#/components/schemas/ClaimedIdentity"
+              },
+              "title": "Claimed Identities",
+              "type": "array"
+            },
+            "identity_domain_mismatch": {
+              "default": false,
+              "title": "Identity Domain Mismatch",
+              "type": "boolean"
+            },
+            "message_fields": {
+              "additionalProperties": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "title": "Message Fields",
+              "type": "object"
+            },
+            "observed_domains": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Observed Domains",
+              "type": "array"
+            },
+            "patterns": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Patterns",
+              "type": "array"
+            },
+            "sources_scanned": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Sources Scanned",
+              "type": "array"
+            },
+            "text_chars": {
+              "default": 0,
+              "title": "Text Chars",
+              "type": "integer"
+            }
+          },
+          "title": "ScamAnalysis",
+          "type": "object"
+        },
+        "SecurityAssessment": {
+          "properties": {
+            "aggregation": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Aggregation"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "blocked": {
+              "default": false,
+              "title": "Blocked",
+              "type": "boolean"
+            },
+            "blocked_reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Blocked Reason"
+            },
+            "confidence": {
+              "$ref": "#/components/schemas/SecurityConfidence",
+              "default": "LOW"
+            },
+            "content_signals": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Content Signals",
+              "type": "array"
+            },
+            "destinations_opened": {
+              "default": false,
+              "title": "Destinations Opened",
+              "type": "boolean"
+            },
+            "evidence": {
+              "items": {
+                "$ref": "#/components/schemas/SecurityEvidence"
+              },
+              "title": "Evidence",
+              "type": "array"
+            },
+            "evidence_search": {
+              "$ref": "#/components/schemas/EvidenceSearchInfo"
+            },
+            "file_analysis": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/FileFinding"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "headline": {
+              "default": "",
+              "title": "Headline",
+              "type": "string"
+            },
+            "limits": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Limits",
+              "type": "array"
+            },
+            "prompt_injection": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/PromptInjectionFinding"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "qr_analysis": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/QrAnalysis"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "recommended_action": {
+              "default": "",
+              "title": "Recommended Action",
+              "type": "string"
+            },
+            "redirect_analysis": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RedirectAnalysis"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "risk_level": {
+              "$ref": "#/components/schemas/RiskLevel",
+              "default": "UNKNOWN"
+            },
+            "scam_analysis": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ScamAnalysis"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "signals": {
+              "items": {
+                "$ref": "#/components/schemas/SecuritySignal"
+              },
+              "title": "Signals",
+              "type": "array"
+            },
+            "status": {
+              "$ref": "#/components/schemas/SecurityStatus",
+              "default": "UNAVAILABLE"
+            },
+            "summary": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Summary",
+              "type": "array"
+            },
+            "technical_signals": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Technical Signals",
+              "type": "array"
+            },
+            "url_analysis": {
+              "items": {
+                "$ref": "#/components/schemas/UrlAnalysis"
+              },
+              "title": "Url Analysis",
+              "type": "array"
+            },
+            "version": {
+              "default": "1",
+              "title": "Version",
+              "type": "string"
+            },
+            "warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            },
+            "why": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Why",
+              "type": "array"
+            }
+          },
+          "title": "SecurityAssessment",
+          "type": "object"
+        },
+        "SecurityBrief": {
+          "properties": {
+            "blocked": {
+              "default": false,
+              "title": "Blocked",
+              "type": "boolean"
+            },
+            "headline": {
+              "default": "",
+              "title": "Headline",
+              "type": "string"
+            },
+            "risk_level": {
+              "title": "Risk Level",
+              "type": "string"
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          "required": [
+            "status",
+            "risk_level"
+          ],
+          "title": "SecurityBrief",
+          "type": "object"
+        },
+        "SecurityConfidence": {
+          "enum": [
+            "HIGH",
+            "MEDIUM",
+            "LOW"
+          ],
+          "title": "SecurityConfidence",
+          "type": "string"
+        },
+        "SecurityEvidence": {
+          "description": "An authoritative page describing the same KIND of scam. It does not prove this exact message is one.",
+          "properties": {
+            "authority": {
+              "title": "Authority",
+              "type": "string"
+            },
+            "matched_signal": {
+              "title": "Matched Signal",
+              "type": "string"
+            },
+            "passage": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Passage"
+            },
+            "published_at": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Published At"
+            },
+            "relevance": {
+              "default": "same_pattern",
+              "enum": [
+                "same_pattern",
+                "same_identity_and_pattern"
+              ],
+              "title": "Relevance",
+              "type": "string"
+            },
+            "source_role": {
+              "const": "SECURITY_EVIDENCE",
+              "default": "SECURITY_EVIDENCE",
+              "title": "Source Role",
+              "type": "string"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            },
+            "url": {
+              "title": "Url",
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "url",
+            "authority",
+            "matched_signal"
+          ],
+          "title": "SecurityEvidence",
+          "type": "object"
+        },
+        "SecuritySignal": {
+          "description": "One observation. A signal is a reason to look closer, never a verdict on its own.",
+          "properties": {
+            "category": {
+              "$ref": "#/components/schemas/Category"
+            },
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "confidence": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Confidence"
+            },
+            "detail": {
+              "default": "",
+              "title": "Detail",
+              "type": "string"
+            },
+            "evidence": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Evidence"
+            },
+            "family": {
+              "title": "Family",
+              "type": "string"
+            },
+            "layer": {
+              "default": "technical",
+              "enum": [
+                "technical",
+                "content"
+              ],
+              "title": "Layer",
+              "type": "string"
+            },
+            "location": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location"
+            },
+            "source": {
+              "default": "",
+              "title": "Source",
+              "type": "string"
+            },
+            "strength": {
+              "enum": [
+                "info",
+                "weak",
+                "moderate",
+                "strong",
+                "critical"
+              ],
+              "title": "Strength",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "category",
+            "family",
+            "strength"
+          ],
+          "title": "SecuritySignal",
+          "type": "object"
+        },
+        "SecurityStatus": {
+          "enum": [
+            "NO_HIGH_RISK_SIGNALS",
+            "REVIEW_RECOMMENDED",
+            "LIKELY_SCAM",
+            "BLOCKED",
+            "INCONCLUSIVE",
+            "UNAVAILABLE"
+          ],
+          "title": "SecurityStatus",
+          "type": "string"
+        },
+        "SecuritySummaryBlock": {
+          "properties": {
+            "actions": {
+              "items": {
+                "$ref": "#/components/schemas/CardAction"
+              },
+              "title": "Actions",
+              "type": "array"
+            },
+            "available": {
+              "default": true,
+              "title": "Available",
+              "type": "boolean"
+            },
+            "blocked": {
+              "default": false,
+              "title": "Blocked",
+              "type": "boolean"
+            },
+            "blocked_reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Blocked Reason"
+            },
+            "destinations_opened": {
+              "default": false,
+              "title": "Destinations Opened",
+              "type": "boolean"
+            },
+            "headline": {
+              "default": "",
+              "title": "Headline",
+              "type": "string"
+            },
+            "investigation_id": {
+              "title": "Investigation Id",
+              "type": "string"
+            },
+            "limits": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Limits",
+              "type": "array"
+            },
+            "note": {
+              "default": "Security checks look at how risky the content is to interact with. They are separate from the claim verdict.",
+              "title": "Note",
+              "type": "string"
+            },
+            "recommended_action": {
+              "default": "",
+              "title": "Recommended Action",
+              "type": "string"
+            },
+            "risk_level": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Risk Level"
+            },
+            "signals": {
+              "items": {
+                "$ref": "#/components/schemas/SignalBrief"
+              },
+              "title": "Signals",
+              "type": "array"
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            },
+            "type": {
+              "const": "security_summary",
+              "default": "security_summary",
+              "title": "Type",
+              "type": "string"
+            },
+            "why": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Why",
+              "type": "array"
+            }
+          },
+          "required": [
+            "investigation_id"
+          ],
+          "title": "SecuritySummaryBlock",
+          "type": "object"
+        },
+        "SignalBrief": {
+          "properties": {
+            "category": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Category"
+            },
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "strength": {
+              "title": "Strength",
+              "type": "string"
+            }
+          },
+          "required": [
+            "code",
+            "strength"
+          ],
+          "title": "SignalBrief",
+          "type": "object"
+        },
+        "SocialBrief": {
+          "properties": {
+            "author_handle": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Author Handle"
+            },
+            "platform": {
+              "title": "Platform",
+              "type": "string"
+            },
+            "recovery_confidence": {
+              "title": "Recovery Confidence",
+              "type": "string"
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            },
+            "wording_status": {
+              "title": "Wording Status",
+              "type": "string"
+            }
+          },
+          "required": [
+            "platform",
+            "status",
+            "wording_status",
+            "recovery_confidence"
+          ],
+          "title": "SocialBrief",
+          "type": "object"
+        },
+        "SocialMediaRef": {
+          "properties": {
+            "access": {
+              "$ref": "#/components/schemas/MediaAccess",
+              "default": "MEDIA_UNAVAILABLE"
+            },
+            "analyzed": {
+              "default": false,
+              "title": "Analyzed",
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "image",
+                "video"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reason"
+            },
+            "sha256": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sha256"
+            },
+            "url": {
+              "title": "Url",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "url"
+          ],
+          "title": "SocialMediaRef",
+          "type": "object"
+        },
+        "SocialSourceSection": {
+          "description": "The report's SOCIAL SOURCE section. Optional, additive, and separate from claim, evidence and verdict.\n\n``recovery_sources`` answer \"what did the post say?\". ``verification_source_ids`` answer \"is the claim\nsupported?\" and are filled from the report's own evidence sources. The two groups never overlap: a page\nthat only reconstructed the post is excluded from verification (``recovery_sources_excluded``).",
+          "properties": {
+            "author_display_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Author Display Name"
+            },
+            "author_handle": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Author Handle"
+            },
+            "cached": {
+              "default": false,
+              "title": "Cached",
+              "type": "boolean"
+            },
+            "canonical_url": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Canonical Url"
+            },
+            "claim_text_source": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Claim Text Source"
+            },
+            "direct_fetch_status": {
+              "title": "Direct Fetch Status",
+              "type": "string"
+            },
+            "link_findings": {
+              "items": {
+                "$ref": "#/components/schemas/LinkFinding"
+              },
+              "title": "Link Findings",
+              "type": "array"
+            },
+            "media": {
+              "items": {
+                "$ref": "#/components/schemas/SocialMediaRef"
+              },
+              "title": "Media",
+              "type": "array"
+            },
+            "media_access": {
+              "default": "MEDIA_NOT_PRESENT",
+              "title": "Media Access",
+              "type": "string"
+            },
+            "platform": {
+              "title": "Platform",
+              "type": "string"
+            },
+            "post_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Post Id"
+            },
+            "post_kind": {
+              "default": "original",
+              "title": "Post Kind",
+              "type": "string"
+            },
+            "published_at": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Published At"
+            },
+            "quoted_post": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/QuotedPost"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "recovered_text": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Recovered Text"
+            },
+            "recovery_confidence": {
+              "title": "Recovery Confidence",
+              "type": "string"
+            },
+            "recovery_method": {
+              "title": "Recovery Method",
+              "type": "string"
+            },
+            "recovery_sources": {
+              "items": {
+                "$ref": "#/components/schemas/RecoverySource"
+              },
+              "title": "Recovery Sources",
+              "type": "array"
+            },
+            "recovery_sources_excluded": {
+              "default": 0,
+              "title": "Recovery Sources Excluded",
+              "type": "integer"
+            },
+            "reply_context": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ReplyContext"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "status": {
+              "title": "Status",
+              "type": "string"
+            },
+            "summary": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Summary",
+              "type": "array"
+            },
+            "text_author_handle": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Text Author Handle"
+            },
+            "text_origin": {
+              "default": "post",
+              "title": "Text Origin",
+              "type": "string"
+            },
+            "verification_source_ids": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Verification Source Ids",
+              "type": "array"
+            },
+            "warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            },
+            "wording_status": {
+              "title": "Wording Status",
+              "type": "string"
+            }
+          },
+          "required": [
+            "platform",
+            "status",
+            "recovery_method",
+            "recovery_confidence",
+            "wording_status",
+            "direct_fetch_status"
+          ],
+          "title": "SocialSourceSection",
+          "type": "object"
+        },
+        "SourceBrief": {
+          "properties": {
+            "published_date": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Published Date"
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Title"
+            }
+          },
+          "title": "SourceBrief",
+          "type": "object"
+        },
+        "SourceTrailStep": {
+          "properties": {
+            "basis": {
+              "title": "Basis",
+              "type": "string"
+            },
+            "discovery_method": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Discovery Method"
+            },
+            "from_source_id": {
+              "title": "From Source Id",
+              "type": "string"
+            },
+            "relation": {
+              "title": "Relation",
+              "type": "string"
+            },
+            "to_source_id": {
+              "title": "To Source Id",
+              "type": "string"
+            }
+          },
+          "required": [
+            "from_source_id",
+            "relation",
+            "to_source_id",
+            "basis"
+          ],
+          "title": "SourceTrailStep",
+          "type": "object"
+        },
+        "StageEvent": {
+          "description": "One finished stage. Sequence follows real work, not a timer.",
+          "properties": {
+            "claim_id": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Claim Id"
+            },
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "metadata": {
+              "additionalProperties": true,
+              "title": "Metadata",
+              "type": "object"
+            },
+            "sequence": {
+              "title": "Sequence",
+              "type": "integer"
+            },
+            "stage": {
+              "$ref": "#/components/schemas/InvestigationStage"
+            },
+            "status": {
+              "enum": [
+                "completed",
+                "failed",
+                "skipped"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          "required": [
+            "stage",
+            "status",
+            "code",
+            "message",
+            "sequence"
+          ],
+          "title": "StageEvent",
+          "type": "object"
+        },
+        "TimelineEntry": {
+          "properties": {
+            "independence_status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Independence Status"
+            },
+            "publication_year": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Publication Year"
+            },
+            "published_date": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Published Date"
+            },
+            "source_id": {
+              "title": "Source Id",
+              "type": "string"
+            },
+            "stance": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Stance"
+            },
+            "title": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Title"
+            }
+          },
+          "required": [
+            "source_id"
+          ],
+          "title": "TimelineEntry",
+          "type": "object"
+        },
+        "TrailLine": {
+          "properties": {
+            "basis": {
+              "default": "",
+              "title": "Basis",
+              "type": "string"
+            },
+            "from_source": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From Source"
+            },
+            "relation": {
+              "title": "Relation",
+              "type": "string"
+            },
+            "to_source": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "To Source"
+            }
+          },
+          "required": [
+            "relation"
+          ],
+          "title": "TrailLine",
+          "type": "object"
+        },
+        "TrustLensReport": {
+          "description": "One claim, assembled for a later API or frontend. Not an article-level report.",
+          "properties": {
+            "answer_summary": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Answer Summary"
+            },
+            "checkability": {
+              "default": "checkable",
+              "title": "Checkability",
+              "type": "string"
+            },
+            "claim_id": {
+              "title": "Claim Id",
+              "type": "string"
+            },
+            "claim_origin": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ClaimOrigin"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "claim_span": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "title": "Claim Span",
+              "type": "array"
+            },
+            "claim_type": {
+              "title": "Claim Type",
+              "type": "string"
+            },
+            "distortion_points": {
+              "items": {
+                "$ref": "#/components/schemas/DistortionPoint"
+              },
+              "title": "Distortion Points",
+              "type": "array"
+            },
+            "earliest_recovered_source": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/EarliestRecoveredSource"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidence_items": {
+              "items": {
+                "$ref": "#/components/schemas/ReportEvidenceItem"
+              },
+              "title": "Evidence Items",
+              "type": "array"
+            },
+            "evidence_summary": {
+              "$ref": "#/components/schemas/EvidenceSummary"
+            },
+            "input_provenance": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Input Provenance"
+            },
+            "interpretation": {
+              "$ref": "#/components/schemas/ClaimInterpretation"
+            },
+            "likely_primary_source": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/LikelyPrimarySource"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "limitations": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Limitations",
+              "type": "array"
+            },
+            "media_authenticity": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/MediaAuthenticityResult"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "normalized_claim": {
+              "title": "Normalized Claim",
+              "type": "string"
+            },
+            "original_claim": {
+              "title": "Original Claim",
+              "type": "string"
+            },
+            "primary_source_status": {
+              "default": "source_not_confirmed",
+              "enum": [
+                "likely_primary_source",
+                "earliest_recovered_source",
+                "source_not_confirmed"
+              ],
+              "title": "Primary Source Status",
+              "type": "string"
+            },
+            "processing_status": {
+              "enum": [
+                "complete",
+                "partial",
+                "insufficient_data",
+                "failed"
+              ],
+              "title": "Processing Status",
+              "type": "string"
+            },
+            "reason_codes": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Reason Codes",
+              "type": "array"
+            },
+            "report_id": {
+              "title": "Report Id",
+              "type": "string"
+            },
+            "security": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SecurityAssessment"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "social_source": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SocialSourceSection"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "source_trail": {
+              "items": {
+                "$ref": "#/components/schemas/SourceTrailStep"
+              },
+              "title": "Source Trail",
+              "type": "array"
+            },
+            "sources": {
+              "items": {
+                "$ref": "#/components/schemas/ReportSource"
+              },
+              "title": "Sources",
+              "type": "array"
+            },
+            "timeline": {
+              "items": {
+                "$ref": "#/components/schemas/TimelineEntry"
+              },
+              "title": "Timeline",
+              "type": "array"
+            },
+            "verdict": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ReportVerdict"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "warnings": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Warnings",
+              "type": "array"
+            }
+          },
+          "required": [
+            "report_id",
+            "claim_id",
+            "processing_status",
+            "original_claim",
+            "normalized_claim",
+            "claim_type",
+            "claim_span",
+            "interpretation",
+            "evidence_summary"
+          ],
+          "title": "TrustLensReport",
+          "type": "object"
+        },
+        "UrlAnalysis": {
+          "description": "What the shape of one URL says. The URL was NOT opened to learn any of this.",
+          "properties": {
+            "ascii_host": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ascii Host"
+            },
+            "block_reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Block Reason"
+            },
+            "blocked": {
+              "default": false,
+              "title": "Blocked",
+              "type": "boolean"
+            },
+            "host": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Host"
+            },
+            "ip_kind": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ip Kind"
+            },
+            "lookalike": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/LookalikeFinding"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "opened": {
+              "default": false,
+              "title": "Opened",
+              "type": "boolean"
+            },
+            "origin": {
+              "default": "shared_url",
+              "title": "Origin",
+              "type": "string"
+            },
+            "port": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Port"
+            },
+            "registrable_domain": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Registrable Domain"
+            },
+            "risk": {
+              "default": "NONE",
+              "enum": [
+                "NONE",
+                "LOW",
+                "ELEVATED",
+                "BLOCKED"
+              ],
+              "title": "Risk",
+              "type": "string"
+            },
+            "scheme": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scheme"
+            },
+            "signals": {
+              "items": {
+                "$ref": "#/components/schemas/SecuritySignal"
+              },
+              "title": "Signals",
+              "type": "array"
+            },
+            "unicode_host": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Unicode Host"
+            },
+            "url": {
+              "title": "Url",
+              "type": "string"
+            }
+          },
+          "required": [
+            "url"
+          ],
+          "title": "UrlAnalysis",
+          "type": "object"
+        },
+        "VerdictInfo": {
+          "properties": {
+            "label": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Label"
+            },
+            "reason_codes": {
+              "items": {
+                "type": "string"
+              },
+              "title": "Reason Codes",
+              "type": "array"
+            },
+            "status": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          "title": "VerdictInfo",
+          "type": "object"
+        }
+      },
+      "securitySchemes": {
+        "bearerAuth": {
+          "bearerFormat": "JWT",
+          "description": "A Supabase Auth access token: `Authorization: Bearer <access token>`.",
+          "scheme": "bearer",
+          "type": "http"
+        }
+      }
+    },
+    "info": {
+      "title": "TrustLens",
+      "version": "0.1.0"
+    },
+    "openapi": "3.1.0",
+    "paths": {
+      "/api/chat": {
+        "post": {
+          "operationId": "post_chat_api_chat_post",
+          "parameters": [
+            {
+              "description": "Same key in the same conversation = the same turn. A retry returns the stored reply and starts nothing twice.",
+              "in": "header",
+              "name": "Idempotency-Key",
+              "required": false,
+              "schema": {
+                "maxLength": 200,
+                "type": "string"
+              }
+            }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$defs": {
+                    "AttachmentRef": {
+                      "additionalProperties": false,
+                      "description": "Reserved. A later version can point a message at an input the ingestion pipeline already holds\n(an uploaded file, a shared link). No upload happens in chat, and a non-empty list is refused today.",
+                      "properties": {
+                        "kind": {
+                          "const": "investigation_input",
+                          "title": "Kind",
+                          "type": "string"
+                        },
+                        "reference_id": {
+                          "maxLength": 80,
+                          "minLength": 1,
+                          "title": "Reference Id",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "reference_id"
+                      ],
+                      "title": "AttachmentRef",
+                      "type": "object"
+                    },
+                    "ChatActionRequest": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "investigation_id": {
+                          "maxLength": 80,
+                          "minLength": 1,
+                          "title": "Investigation Id",
+                          "type": "string"
+                        },
+                        "type": {
+                          "$ref": "#/$defs/ChatActionType"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "investigation_id"
+                      ],
+                      "title": "ChatActionRequest",
+                      "type": "object"
+                    },
+                    "ChatActionType": {
+                      "description": "What a button on a card does. The frontend maps OPEN_REPORT to its own report route.",
+                      "enum": [
+                        "OPEN_REPORT",
+                        "SET_ACTIVE",
+                        "EXPLAIN_REPORT",
+                        "EXPLAIN_VERDICT",
+                        "EXPLAIN_EVIDENCE",
+                        "EXPLAIN_SOURCE_TRAIL",
+                        "EXPLAIN_SECURITY",
+                        "EXPLAIN_MEDIA_AUTHENTICITY",
+                        "GET_INVESTIGATION_STATUS",
+                        "OPEN_NEW_INVESTIGATION"
+                      ],
+                      "title": "ChatActionType",
+                      "type": "string"
+                    },
+                    "ClientContext": {
+                      "additionalProperties": false,
+                      "description": "What only the browser knows. Used to read \"last week\" in the person's own time zone.",
+                      "properties": {
+                        "timezone": {
+                          "anyOf": [
+                            {
+                              "maxLength": 64,
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "title": "Timezone"
+                        },
+                        "utc_offset_minutes": {
+                          "anyOf": [
+                            {
+                              "maximum": 840,
+                              "minimum": -840,
+                              "type": "integer"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "title": "Utc Offset Minutes"
+                        }
+                      },
+                      "title": "ClientContext",
+                      "type": "object"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "description": "``owner_id`` is not a field and is not accepted: the caller is the authenticated user, always.",
+                  "properties": {
+                    "action": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/ChatActionRequest"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "attachments": {
+                      "items": {
+                        "$ref": "#/$defs/AttachmentRef"
+                      },
+                      "title": "Attachments",
+                      "type": "array"
+                    },
+                    "client": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/ClientContext"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "conversation_id": {
+                      "anyOf": [
+                        {
+                          "maxLength": 80,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Conversation Id"
+                    },
+                    "message": {
+                      "anyOf": [
+                        {
+                          "maxLength": 2000,
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Message"
+                    }
+                  },
+                  "title": "ChatRequest",
+                  "type": "object"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ChatResponse"
+                  }
+                }
+              },
+              "description": "The assistant's reply: text plus structured blocks."
+            },
+            "401": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Missing, malformed, invalid or expired bearer token. Sends `WWW-Authenticate: Bearer`."
+            },
+            "404": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "`chat is not available`, or `conversation not found` (unknown or someone else's)."
+            },
+            "409": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "The same message is already being processed."
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Unprocessable Content"
+            },
+            "429": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Too Many Requests"
+            },
+            "500": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Internal Server Error"
+            },
+            "503": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "`authentication unavailable`: tokens cannot be verified right now (auth is not configured, or the signing keys cannot be fetched and none are cached). Fails closed. On `POST` this status also means `job queue is unavailable`."
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "Post Chat"
+        }
+      },
+      "/api/chat/conversations": {
+        "get": {
+          "operationId": "list_conversations_api_chat_conversations_get",
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ConversationList"
+                  }
+                }
+              },
+              "description": "The caller's own conversations, most recent first."
+            },
+            "401": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Missing, malformed, invalid or expired bearer token. Sends `WWW-Authenticate: Bearer`."
+            },
+            "404": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Not Found"
+            },
+            "500": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Internal Server Error"
+            },
+            "503": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "`authentication unavailable`: tokens cannot be verified right now (auth is not configured, or the signing keys cannot be fetched and none are cached). Fails closed. On `POST` this status also means `job queue is unavailable`."
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "List Conversations"
+        }
+      },
+      "/api/chat/conversations/{conversation_id}": {
+        "get": {
+          "operationId": "read_conversation_api_chat_conversations__conversation_id__get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "conversation_id",
+              "required": true,
+              "schema": {
+                "title": "Conversation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ConversationDetail"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "401": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Missing, malformed, invalid or expired bearer token. Sends `WWW-Authenticate: Bearer`."
+            },
+            "404": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Unknown id, or a conversation that belongs to someone else."
+            },
+            "500": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Internal Server Error"
+            },
+            "503": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "`authentication unavailable`: tokens cannot be verified right now (auth is not configured, or the signing keys cannot be fetched and none are cached). Fails closed. On `POST` this status also means `job queue is unavailable`."
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "Read Conversation"
+        }
+      },
+      "/api/chat/investigations/{investigation_id}/card": {
+        "get": {
+          "operationId": "read_card_api_chat_investigations__investigation_id__card_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/CardResponse"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "401": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Missing, malformed, invalid or expired bearer token. Sends `WWW-Authenticate: Bearer`."
+            },
+            "404": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Unknown id, or an investigation that belongs to someone else."
+            },
+            "500": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Internal Server Error"
+            },
+            "503": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "`authentication unavailable`: tokens cannot be verified right now (auth is not configured, or the signing keys cannot be fetched and none are cached). Fails closed. On `POST` this status also means `job queue is unavailable`."
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "Read Card"
+        }
+      },
+      "/api/health": {
+        "get": {
+          "operationId": "health_api_health_get",
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HealthResponse"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            }
+          },
+          "summary": "Health"
+        }
+      },
+      "/api/investigations": {
+        "delete": {
+          "description": "Clear the caller's whole history. Investigations still running are kept and counted.",
+          "operationId": "clear_history_api_investigations_delete",
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/DeleteSummary"
+                  }
+                }
+              },
+              "description": "Everything the caller owns that was not still running is gone."
+            },
+            "401": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Missing, malformed, invalid or expired bearer token. Sends `WWW-Authenticate: Bearer`."
+            },
+            "500": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Internal Server Error"
+            },
+            "503": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "`authentication unavailable`: tokens cannot be verified right now (auth is not configured, or the signing keys cannot be fetched and none are cached). Fails closed. On `POST` this status also means `job queue is unavailable`."
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "Clear History"
+        },
+        "get": {
+          "operationId": "list_investigations_api_investigations_get",
+          "parameters": [
+            {
+              "in": "query",
+              "name": "limit",
+              "required": false,
+              "schema": {
+                "default": 50,
+                "maximum": 100,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            {
+              "description": "Opaque cursor: the `next_cursor` of the previous page.",
+              "in": "query",
+              "name": "before",
+              "required": false,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HistoryPage"
+                  }
+                }
+              },
+              "description": "The caller's own investigations, newest first."
+            },
+            "401": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Missing, malformed, invalid or expired bearer token. Sends `WWW-Authenticate: Bearer`."
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Unprocessable Content"
+            },
+            "500": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Internal Server Error"
+            },
+            "503": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "`authentication unavailable`: tokens cannot be verified right now (auth is not configured, or the signing keys cannot be fetched and none are cached). Fails closed. On `POST` this status also means `job queue is unavailable`."
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "List Investigations"
+        },
+        "post": {
+          "operationId": "create_investigation_api_investigations_post",
+          "parameters": [
+            {
+              "description": "Same key = same investigation. Surrounding whitespace is trimmed; blank means absent.",
+              "in": "header",
+              "name": "Idempotency-Key",
+              "required": false,
+              "schema": {
+                "maxLength": 200,
+                "type": "string"
+              }
+            },
+            {
+              "description": "Skip result reuse. Also accepted in the JSON body or multipart form.",
+              "in": "query",
+              "name": "force_refresh",
+              "required": false,
+              "schema": {
+                "enum": [
+                  "1",
+                  "true",
+                  "yes"
+                ],
+                "type": "string"
+              }
+            }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "description": "JSON body for text and URL. Binary types are multipart, not this model.",
+                  "properties": {
+                    "force_refresh": {
+                      "default": false,
+                      "title": "Force Refresh",
+                      "type": "boolean"
+                    },
+                    "input_type": {
+                      "enum": [
+                        "text",
+                        "url"
+                      ],
+                      "title": "Input Type",
+                      "type": "string"
+                    },
+                    "question": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Optional. What you want checked about this input. When set, only the claims that answer it (at most a few) are investigated.",
+                      "title": "Question"
+                    },
+                    "source_url": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Source Url"
+                    },
+                    "text": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "title": "Text"
+                    }
+                  },
+                  "required": [
+                    "input_type"
+                  ],
+                  "title": "TextSubmission",
+                  "type": "object"
+                }
+              },
+              "multipart/form-data": {
+                "schema": {
+                  "properties": {
+                    "file": {
+                      "format": "binary",
+                      "type": "string"
+                    },
+                    "force_refresh": {
+                      "description": "Optional. Any other value means false.",
+                      "enum": [
+                        "1",
+                        "true",
+                        "yes"
+                      ],
+                      "type": "string"
+                    },
+                    "input_type": {
+                      "enum": [
+                        "document",
+                        "image",
+                        "video"
+                      ],
+                      "type": "string"
+                    },
+                    "question": {
+                      "description": "Optional. What you want checked about this file. When set, only the claims that answer it are investigated.",
+                      "maxLength": 1000,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "input_type",
+                    "file"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/InvestigationView"
+                  }
+                }
+              },
+              "description": "Existing investigation: idempotent replay, cache hit, or an active duplicate. Nothing new was queued."
+            },
+            "201": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/InvestigationView"
+                  }
+                }
+              },
+              "description": "New investigation queued."
+            },
+            "400": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "malformed multipart body"
+            },
+            "401": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Missing, malformed, invalid or expired bearer token. Sends `WWW-Authenticate: Bearer`."
+            },
+            "413": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Content Too Large"
+            },
+            "415": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Unsupported Media Type"
+            },
+            "422": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Unprocessable Content"
+            },
+            "429": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Too Many Requests"
+            },
+            "500": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Internal Server Error"
+            },
+            "503": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "`authentication unavailable`: tokens cannot be verified right now (auth is not configured, or the signing keys cannot be fetched and none are cached). Fails closed. On `POST` this status also means `job queue is unavailable`."
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "Create Investigation"
+        }
+      },
+      "/api/investigations/{investigation_id}": {
+        "delete": {
+          "description": "Remove one of the caller's investigations for good. Someone else's id gives the same 404 as an unknown one.",
+          "operationId": "delete_investigation_api_investigations__investigation_id__delete",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "204": {
+              "description": "Deleted: the investigation, its claims, progress and reports."
+            },
+            "401": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Missing, malformed, invalid or expired bearer token. Sends `WWW-Authenticate: Bearer`."
+            },
+            "404": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Unknown id or someone else's investigation."
+            },
+            "409": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Still running: wait for it to finish."
+            },
+            "500": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Internal Server Error"
+            },
+            "503": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "`authentication unavailable`: tokens cannot be verified right now (auth is not configured, or the signing keys cannot be fetched and none are cached). Fails closed. On `POST` this status also means `job queue is unavailable`."
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "Delete Investigation"
+        },
+        "get": {
+          "operationId": "read_investigation_api_investigations__investigation_id__get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/InvestigationView"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "401": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Missing, malformed, invalid or expired bearer token. Sends `WWW-Authenticate: Bearer`."
+            },
+            "404": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Unknown id, or an investigation that belongs to someone else."
+            },
+            "500": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Internal Server Error"
+            },
+            "503": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "`authentication unavailable`: tokens cannot be verified right now (auth is not configured, or the signing keys cannot be fetched and none are cached). Fails closed. On `POST` this status also means `job queue is unavailable`."
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "Read Investigation"
+        }
+      },
+      "/api/investigations/{investigation_id}/report": {
+        "get": {
+          "operationId": "read_report_api_investigations__investigation_id__report_get",
+          "parameters": [
+            {
+              "in": "path",
+              "name": "investigation_id",
+              "required": true,
+              "schema": {
+                "title": "Investigation Id",
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/TrustLensReport"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ReportList"
+                      }
+                    ],
+                    "title": "Response 200 Read Report Api Investigations  Investigation Id  Report Get"
+                  }
+                }
+              },
+              "description": "One claim: the report itself. Several claims: {\"reports\": [...]}."
+            },
+            "401": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Missing, malformed, invalid or expired bearer token. Sends `WWW-Authenticate: Bearer`."
+            },
+            "404": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Unknown id, someone else's investigation, or no report."
+            },
+            "500": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "Internal Server Error"
+            },
+            "503": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorBody"
+                  }
+                }
+              },
+              "description": "`authentication unavailable`: tokens cannot be verified right now (auth is not configured, or the signing keys cannot be fetched and none are cached). Fails closed. On `POST` this status also means `job queue is unavailable`."
+            }
+          },
+          "security": [
+            {
+              "bearerAuth": []
+            }
+          ],
+          "summary": "Read Report"
+        }
+      },
+      "/api/ready": {
+        "get": {
+          "description": "Local dependencies only. This does not call search providers or Ollama.",
+          "operationId": "ready_api_ready_get",
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ReadyResponse"
+                  }
+                }
+              },
+              "description": "Successful Response"
+            },
+            "503": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ReadyResponse"
+                  }
+                }
+              },
+              "description": "Service Unavailable"
+            }
+          },
+          "summary": "Ready"
+        }
+      }
+    }
+  },
+  "terminal_codes": {
+    "COMPLETE": [
+      "NO_CHECKABLE_CLAIMS"
+    ],
+    "FAILED": [
+      "INPUT_FAILED",
+      "CLAIM_EXTRACTION_FAILED",
+      "CLAIMS_FAILED",
+      "MEDIA_UNSUPPORTED",
+      "MEDIA_INVALID",
+      "MEDIA_TOOL_UNAVAILABLE",
+      "OCR_UNAVAILABLE",
+      "TRANSCRIPTION_UNAVAILABLE",
+      "CONTENT_NOT_ALLOWED",
+      "SOCIAL_CONTENT_NOT_RECOVERED",
+      "SOCIAL_PLATFORM_UNSUPPORTED",
+      "SECURITY_BLOCKED",
+      "QUEUE_UNAVAILABLE",
+      "WORKER_FAILED",
+      "JOB_TIMEOUT",
+      "WORKER_LOST"
+    ],
+    "PARTIAL": [
+      "NO_CHECKABLE_CLAIMS"
+    ]
+  },
+  "warning_codes": [
+    "NO_CHECKABLE_CLAIMS",
+    "SEARCH_NO_RESULTS",
+    "STANCE_CLIENT_MISSING",
+    "NO_USABLE_CONTENT",
+    "NO_QUESTION_RELEVANT_CLAIMS",
+    "SOCIAL_DIRECT_FETCH_BLOCKED",
+    "SOCIAL_CONTENT_RECOVERED_INDIRECTLY",
+    "SOCIAL_CONTENT_PARTIALLY_RECOVERED",
+    "SOCIAL_MEDIA_UNAVAILABLE"
+  ]
+}
